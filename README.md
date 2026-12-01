@@ -89,11 +89,14 @@ Selesai. Tidak ada kode yang diubah dan tidak ada halaman baru.
 
 ## Halaman admin
 
-- Alamat: `https://NAMA-AKUN.github.io/sertifikat/atur.html` (tidak ditautkan dari halaman user).
-- Password awal: `damosvamos`. Di `config.js` password disimpan sebagai kode SHA-256, bukan teks asli.
-- Ganti password: di halaman login klik **Buat kode password baru**, lalu tempel kodenya ke `ADMIN_HASH` di `config.js`.
-- Password ini hanya pengunci tampilan. Data sertifikat tetap aman karena hanya bisa diubah
-  dari Google Spreadsheet (yang dilindungi akun Google Bapak/Ibu).
+Alamat: `https://prodi-ts.github.io/sertifikatdigital/atur.html`. Password dicek di Apps Script (`ADMIN_PASSWORD` di Code.gs).
+
+Tiga pilihan:
+1. **Edit sertifikat**: cari nomor atau nama, ubah data, simpan langsung ke spreadsheet.
+2. **Input baru, desain yang ada**: pilih tahun & desain, isi data kegiatan sekali, isi/tempel nama peserta. Nomor dibuat otomatis, hasilnya bisa disalin (Nama, Nomor, Link) untuk dibagikan.
+3. **Input baru, desain baru**: unggah gambar Canva, atur posisi, simpan (gambar disimpan di Google Drive folder "Sertifikat Digital - Desain"), lalu lanjut input peserta.
+
+Ganti password: ubah `ADMIN_PASSWORD` di Code.gs, lalu Deploy > Manage deployments > Edit > New version.
 
 ## Catatan
 

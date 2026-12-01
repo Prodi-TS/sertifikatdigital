@@ -77,15 +77,34 @@
   const cacheGambar = {};
   function muatGambar(src) {
     if (!cacheGambar[src]) {
-      cacheGambar[src] = new Promise((ok, gagal) => {
-        const img = new Image();
-        if (/^https?:/i.test(src)) img.crossOrigin = 'anonymous';
-        img.onload = () => ok(img);
-        img.onerror = () => { delete cacheGambar[src]; gagal(new Error('Gambar desain tidak ditemukan: ' + src)); };
-        img.src = src;
-      });
+      cacheGambar[src] = (async () => {
+        let url = src;
+        // Gambar desain yang diunggah lewat halaman admin disimpan di Google Drive: "drive:ID"
+        if (/^drive:/i.test(src)) {
+          const r = await api({ aksi: 'gambar', id: src.slice(6) });
+          if (!r.ok) throw new Error(r.pesan || 'Gambar desain tidak bisa diambil');
+          url = r.dataUrl;
+        }
+        return new Promise((ok, gagal) => {
+          const img = new Image();
+          if (/^https?:/i.test(url)) img.crossOrigin = 'anonymous';
+          img.onload = () => ok(img);
+          img.onerror = () => gagal(new Error('Gambar desain tidak ditemukan: ' + src));
+          img.src = url;
+        });
+      })();
+      cacheGambar[src].catch(() => delete cacheGambar[src]);
     }
     return cacheGambar[src];
+  }
+
+  /* ---------- API admin (POST, wajib password) ---------- */
+  async function admin(aksi, password, data) {
+    if (!C.APPS_SCRIPT_URL) throw new Error('APPS_SCRIPT_URL di config.js belum diisi');
+    // text/plain agar tidak ada preflight CORS ke Apps Script
+    const res = await fetch(C.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(Object.assign({ aksi, password }, data || {})) });
+    if (!res.ok) throw new Error('Server tidak merespons (' + res.status + ')');
+    return res.json();
   }
 
   function linkVerifikasi(data) {
@@ -200,7 +219,7 @@
   }
 
   window.SERT = {
-    KOLOM_DESAIN, api, render, unduhPDF, unduhPNG, pdfBytes, isiTeks, linkVerifikasi,
+    KOLOM_DESAIN, api, admin, render, unduhPDF, unduhPNG, pdfBytes, isiTeks, linkVerifikasi,
     ambilSertifikat: (id) => api({ id }),
     daftarDesain: () => api({ aksi: 'daftar_desain' }),
     ambilDesain: (kode) => api({ aksi: 'desain', kode }),

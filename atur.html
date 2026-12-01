@@ -3,253 +3,594 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atur Posisi Desain</title>
+  <title>Admin Sertifikat</title>
   <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
   <script src="config.js"></script>
   <style>
-    .wrap { max-width: 1280px; }
-    .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 16px; }
-    .bar label { display: flex; flex-direction: column; font-size: 13px; color: var(--redup); gap: 4px; }
-    .bar input, .bar select, td input, td select {
-      font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--garis); border-radius: 8px; background: #fff; color: var(--tinta); min-width: 0;
+    .wrap { max-width: 1180px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+    .topbar .kanan { display: flex; gap: 8px; }
+    .btn-kecil { padding: 7px 12px; font-size: 14px; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .pilihan { text-align: left; background: var(--kartu); color: var(--tinta); border: 1px solid var(--garis); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; cursor: pointer; transition: border-color .15s, transform .15s; }
+    .pilihan:hover { border-color: var(--utama); transform: translateY(-2px); }
+    .pilihan .ikon { width: 40px; height: 40px; border-radius: 10px; background: var(--latar); color: var(--utama); display: grid; place-items: center; margin-bottom: 14px; }
+    .pilihan b { display: block; font-size: 17px; margin-bottom: 4px; }
+    .pilihan span { color: var(--redup); font-size: 14px; font-weight: 400; }
+    .link-kecil { margin-top: 18px; font-size: 14px; color: var(--redup); }
+    .link-kecil a { color: var(--utama); }
+    .langkah { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .langkah span { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--garis); color: var(--redup); }
+    .langkah span.aktif { background: var(--utama); border-color: var(--utama); color: #fff; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+    @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+    label.f { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--redup); font-weight: 500; }
+    label.f.penuh { grid-column: 1 / -1; }
+    .f input, .f textarea, .f select, td input, td select, .inp {
+      font: inherit; font-size: 15px; padding: 9px 11px; border: 1px solid var(--garis); border-radius: 9px; background: #fff; color: var(--tinta); min-width: 0; width: 100%;
     }
-    .panggung { position: relative; }
+    .f textarea { min-height: 70px; resize: vertical; }
+    .kartu + .kartu { margin-top: 16px; }
+    .kartu h2 { margin: 0 0 4px; font-size: 18px; }
+    .kartu p.sub { margin: 0 0 16px; color: var(--redup); font-size: 14px; }
+    .desain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .desain-item { border: 2px solid var(--garis); border-radius: 12px; padding: 8px; cursor: pointer; background: #fff; text-align: left; color: var(--tinta); display: block; }
+    .desain-item.pilih { border-color: var(--utama); box-shadow: 0 0 0 3px rgba(122,21,32,.12); }
+    .desain-item canvas { width: 100%; height: auto; display: block; border-radius: 6px; background: #f2efea; aspect-ratio: 1.414; }
+    .desain-item b { display: block; font-size: 14px; margin: 8px 2px 2px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { padding: 6px; border-bottom: 1px solid var(--garis); text-align: left; vertical-align: middle; }
+    th { color: var(--redup); font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .tabel-wrap { overflow-x: auto; }
+    td.no { color: var(--redup); white-space: nowrap; font-size: 13px; }
+    .hapus { background: transparent; color: var(--redup); border: 1px solid var(--garis); padding: 6px 10px; }
+    .baris-aksi { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 14px; }
+    details summary { cursor: pointer; color: var(--utama); font-weight: 600; font-size: 14px; margin: 6px 0; }
+    .pratinjau canvas { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); background: #fff; }
+    .hasil-cari { display: grid; gap: 8px; }
+    .hasil-cari button { text-align: left; background: #fff; color: var(--tinta); border: 1px solid var(--garis); display: block; font-weight: 400; }
+    .hasil-cari button:hover { border-color: var(--utama); }
+    .hasil-cari small { color: var(--redup); display: block; }
     .panggung canvas { width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); cursor: grab; touch-action: none; background: #fff; }
     .panggung canvas.seret { cursor: grabbing; }
-    .tabel { overflow-x: auto; margin-top: 16px; background: #fff; border: 1px solid var(--garis); border-radius: 12px; }
-    table { border-collapse: collapse; width: 100%; font-size: 13px; }
-    th, td { padding: 6px; border-bottom: 1px solid var(--garis); text-align: left; vertical-align: middle; }
-    th { background: #faf8f6; color: var(--redup); font-weight: 600; white-space: nowrap; }
-    tr.pilih td { background: #fdf1f1; }
-    td input.isi { width: 100%; min-width: 260px; }
-    td input.angka { width: 64px; }
-    td input.warna { width: 84px; }
-    td input.font { width: 110px; }
-    .petunjuk { font-size: 14px; color: var(--redup); margin: 8px 0 16px; }
-    .petunjuk code { background: #fff; border: 1px solid var(--garis); border-radius: 4px; padding: 0 4px; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; }
+    .ed td input { font-size: 13px; padding: 6px 8px; }
+    .ed td input.isi { min-width: 260px; }
+    .ed td input.angka { width: 66px; }
+    .ed td input.warna { width: 86px; }
+    .ed td input.font { width: 120px; }
+    .ed tr.pilih td { background: #fdf1f1; }
+    .pesan { padding: 10px 14px; border-radius: 10px; font-size: 14px; margin-top: 12px; }
+    .pesan.ok { background: var(--valid-bg); color: var(--valid); }
+    .pesan.err { background: var(--gagal-bg); color: var(--gagal); }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); }
+    .muted { color: var(--redup); font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="wrap" id="login" style="max-width:420px;padding-top:12vh">
-    <form class="kartu" id="formLogin">
-      <div class="tanda" style="width:44px;height:44px;border-radius:12px;background:var(--utama);color:#fff;display:grid;place-items:center;margin-bottom:14px" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  <div class="wrap">
+
+    <!-- LOGIN -->
+    <section id="v-login" style="max-width:420px;margin:10vh auto 0">
+      <form class="kartu" id="formLogin">
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--utama);color:#fff;display:grid;place-items:center;margin-bottom:14px" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h1 style="margin:0 0 4px;font-size:22px">Admin Sertifikat</h1>
+        <p class="muted" style="margin:0 0 16px">Masukkan password admin.</p>
+        <input type="password" id="pw" class="inp" placeholder="Password" autocomplete="current-password" aria-label="Password" style="margin-bottom:10px">
+        <div id="loginPesan"></div>
+        <button type="submit" id="btnLogin" style="width:100%;justify-content:center;margin-top:6px">Masuk</button>
+        <p class="link-kecil" style="text-align:center"><a href="./">Ke halaman verifikasi</a></p>
+      </form>
+    </section>
+
+    <!-- APLIKASI -->
+    <div id="v-app" hidden>
+      <div class="topbar">
+        <h1 id="judulHalaman">Admin Sertifikat</h1>
+        <div class="kanan">
+          <button class="sekunder btn-kecil" id="btnMenu" hidden>← Menu</button>
+          <button class="sekunder btn-kecil" id="btnKeluar">Keluar</button>
+        </div>
       </div>
-      <h1 style="margin:0 0 4px;font-size:22px">Halaman Admin</h1>
-      <p style="margin:0 0 16px;color:var(--redup)">Masukkan password untuk mengatur desain sertifikat.</p>
-      <input type="password" id="pw" placeholder="Password" autocomplete="current-password" aria-label="Password"
-        style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--garis);border-radius:10px;margin-bottom:10px">
-      <p id="pwSalah" style="color:var(--gagal);font-size:14px;margin:0 0 10px" hidden>Password salah.</p>
-      <button type="submit" style="width:100%;justify-content:center">Masuk</button>
-      <p style="margin:16px 0 0;font-size:13px;color:var(--redup)">
-        <a href="#" id="buatHash" style="color:inherit">Buat kode password baru</a> · <a href="./" style="color:inherit">Ke halaman verifikasi</a>
-      </p>
-    </form>
-  </div>
 
-  <div class="wrap" id="adminApp" hidden>
-    <header class="top" style="text-align:left;margin-bottom:12px">
-      <h1>Atur Posisi Desain Sertifikat</h1>
-      <p>Seret teks atau QR di gambar untuk memindahkannya. Setelah pas, salin hasilnya ke tab <b>desain</b> di spreadsheet.</p>
-    </header>
+      <!-- MENU -->
+      <section id="v-menu">
+        <p class="muted" style="margin:0 0 16px">Mau melakukan apa?</p>
+        <div class="menu">
+          <button class="pilihan" data-ke="edit">
+            <div class="ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+            <b>Edit sertifikat</b><span>Cari nomor atau nama, lalu perbaiki datanya.</span>
+          </button>
+          <button class="pilihan" data-ke="input">
+            <div class="ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></div>
+            <b>Input baru, desain yang ada</b><span>Tambah peserta satu kegiatan sekaligus, nomor otomatis.</span>
+          </button>
+          <button class="pilihan" data-ke="desainbaru">
+            <div class="ikon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></div>
+            <b>Input baru, desain baru</b><span>Unggah desain Canva, atur posisi, lalu input peserta.</span>
+          </button>
+        </div>
+        <p class="link-kecil">Atau <a href="#" id="lnkUbahDesain">ubah posisi pada desain yang sudah ada</a>.</p>
+      </section>
 
-    <div class="bar">
-      <label>Desain yang ada
-        <select id="pilihKode"></select>
-      </label>
-      <label>Kode desain (ubah untuk desain baru)
-        <input id="kode" placeholder="mis. lomba-2027">
-      </label>
-      <label>Nomor sertifikat contoh
-        <input id="nomorContoh" placeholder="kosongkan = otomatis" style="width:170px">
-      </label>
-      <label>Coba gambar latar dari komputer
-        <input type="file" id="fileLatar" accept="image/png,image/jpeg">
-      </label>
+      <!-- EDIT -->
+      <section id="v-edit" hidden>
+        <div class="kartu">
+          <h2>Cari sertifikat</h2>
+          <p class="sub">Ketik nomor (mis. 101 atau 101/PRODISMKTELJKT/2026) atau sebagian nama.</p>
+          <form class="baris-aksi" id="formCariEdit">
+            <input class="inp" id="qEdit" placeholder="Nomor atau nama" style="flex:1;min-width:200px">
+            <button type="submit">Cari</button>
+          </form>
+          <div class="hasil-cari" id="hasilCariEdit"></div>
+        </div>
+        <div class="kartu" id="kartuFormEdit" hidden>
+          <h2 id="judulEdit">Edit</h2>
+          <p class="sub" id="subEdit"></p>
+          <div class="grid2" id="formEdit"></div>
+          <div class="aksi">
+            <button id="btnSimpanEdit">Simpan perubahan</button>
+            <button class="sekunder" id="btnLihatEdit">Lihat sertifikat</button>
+          </div>
+          <div id="pesanEdit"></div>
+          <div class="pratinjau" id="pratinjauEdit" style="margin-top:16px" hidden><canvas></canvas></div>
+        </div>
+      </section>
+
+      <!-- INPUT BARU -->
+      <section id="v-input" hidden>
+        <div class="langkah" id="langkahInput">
+          <span data-l="1">1. Tahun & desain</span><span data-l="2">2. Data kegiatan</span><span data-l="3">3. Peserta</span><span data-l="4">4. Selesai</span>
+        </div>
+
+        <div class="kartu" data-langkah="1">
+          <h2>Tahun & desain</h2>
+          <p class="sub">Pilih tab tahun di spreadsheet dan desain sertifikatnya.</p>
+          <label class="f" style="max-width:240px;margin-bottom:16px">Tahun (tab spreadsheet)
+            <select id="inTahun"></select>
+          </label>
+          <div class="desain-grid" id="gridDesain"></div>
+          <div class="aksi"><button id="ke2">Lanjut</button></div>
+        </div>
+
+        <div class="kartu" data-langkah="2" hidden>
+          <h2>Data kegiatan</h2>
+          <p class="sub">Diisi sekali, berlaku untuk semua peserta kegiatan ini.</p>
+          <div class="grid2">
+            <label class="f penuh">Nama kegiatan (akan masuk ke kalimat sertifikat)
+              <textarea id="u_Nama_kegiatan" placeholder="mis. sebagai peserta pada kegiatan Workshop Mikrotik"></textarea>
+            </label>
+            <label class="f">Tanggal kegiatan<input id="u_Tanggal_kegiatan" placeholder="mis. Senin, 7 Desember 2026"></label>
+            <label class="f">Tanggal tanda tangan<input id="u_Tanggal ttd" placeholder="mis. Jakarta, 14 Desember 2026"></label>
+            <label class="f">Nama pembicara (opsional)<input id="u_Nama_pembicara"></label>
+            <label class="f">Instansi pembicara (opsional)<input id="u_Instansi_pembicara"></label>
+            <label class="f penuh">Pemverifikasi<input id="u_Pemverifikasi"></label>
+            <label class="f penuh">Penanda tangan sertifikat<input id="u_Pemberi_sertifikat"></label>
+            <label class="f penuh">Keterangan (opsional)<input id="u_Keterangan" placeholder="mis. Berdasarkan surat keterangan ..."></label>
+            <label class="f">Format nomor lengkap ({no} = nomor urut)<input id="inFormat"></label>
+            <label class="f">Nomor pertama<input id="inMulai" readonly></label>
+          </div>
+          <div class="aksi"><button class="sekunder" data-mundur="1">Kembali</button><button id="ke3">Lanjut</button></div>
+        </div>
+
+        <div class="kartu" data-langkah="3" hidden>
+          <h2>Peserta</h2>
+          <p class="sub">Tentukan jumlah orang, lalu isi namanya. Bisa juga tempel langsung dari Excel.</p>
+          <div class="baris-aksi">
+            <label class="f" style="width:160px">Berapa orang?<input id="inJumlah" type="number" min="1" max="500" value="1"></label>
+            <button class="sekunder" id="btnBuatBaris">Buat baris</button>
+          </div>
+          <details>
+            <summary>Tempel daftar dari Excel</summary>
+            <p class="muted" style="margin:6px 0">Salin kolom dari Excel: <b>Nama</b>, lalu (opsional) <b>Email</b> dan <b>NIS</b>. Satu orang per baris.</p>
+            <textarea class="inp" id="inTempel" rows="5" placeholder="ANDI PRATAMA&#9;andi@gmail.com&#9;539251001&#10;SITI RAHMA"></textarea>
+            <div class="aksi"><button class="sekunder" id="btnTempel">Masukkan ke tabel</button></div>
+          </details>
+          <div class="tabel-wrap" style="margin-top:12px">
+            <table><thead><tr><th>Nomor</th><th>Nama peserta</th><th>Email (opsional)</th><th>NIS (opsional)</th><th></th></tr></thead><tbody id="tbPeserta"></tbody></table>
+          </div>
+          <div class="aksi">
+            <button class="sekunder" data-mundur="2">Kembali</button>
+            <button class="sekunder" id="btnPratinjauInput">Lihat contoh sertifikat</button>
+            <button id="btnSimpanInput">Simpan ke spreadsheet</button>
+          </div>
+          <div id="pesanInput"></div>
+          <div class="pratinjau" id="pratinjauInput" style="margin-top:16px" hidden><canvas></canvas></div>
+        </div>
+
+        <div class="kartu" data-langkah="4" hidden>
+          <h2>Tersimpan</h2>
+          <p class="sub" id="subHasil"></p>
+          <div class="tabel-wrap"><table><thead><tr><th>Nomor</th><th>Nama</th><th>Link sertifikat</th></tr></thead><tbody id="tbHasil"></tbody></table></div>
+          <div class="aksi">
+            <button id="btnSalinHasil">Salin semua (Nama, Nomor, Link)</button>
+            <button class="sekunder" id="btnInputLagi">Input kegiatan lain</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDITOR DESAIN -->
+      <section id="v-editor" hidden>
+        <div class="kartu">
+          <h2 id="judulEditor">Desain baru</h2>
+          <p class="sub" id="subEditor">Buat desain di Canva (A4 landscape) dengan bagian nama, kalimat, tanggal, dan QR dikosongkan, unduh sebagai PNG/JPG, lalu pilih di sini.</p>
+          <div class="baris-aksi">
+            <label class="f" id="wrapPilihKode" hidden>Desain<select id="edPilihKode"></select></label>
+            <label class="f">Kode desain<input id="edKode" placeholder="mis. lomba-2027"></label>
+            <label class="f">Gambar desain dari komputer<input type="file" id="edFile" accept="image/png,image/jpeg"></label>
+            <label class="f">Mulai dari tata letak<select id="edTemplate"></select></label>
+          </div>
+          <p class="muted" style="margin:0 0 12px">Seret teks atau QR di gambar untuk memindahkan. Ukuran = ukuran font seperti di Canva. Teks bisa memakai <b>{Nama_peserta}</b>, <b>{Nama_kegiatan}</b>, <b>{Tanggal_kegiatan}</b>, <b>{Tanggal ttd}</b>, <b>{Nomor sertif lengkap}</b>.</p>
+          <div class="panggung"><canvas id="edKanvas"></canvas></div>
+          <div class="aksi">
+            <button class="sekunder btn-kecil" id="edTeks">+ Teks</button>
+            <button class="sekunder btn-kecil" id="edQr">+ QR</button>
+            <button class="sekunder btn-kecil" id="edHapus">Hapus elemen terpilih</button>
+          </div>
+          <div class="tabel-wrap ed" style="margin-top:12px"><table id="edTabel"></table></div>
+          <div class="aksi">
+            <button id="edSimpan">Simpan desain</button>
+          </div>
+          <div id="pesanEditor"></div>
+        </div>
+      </section>
     </div>
-
-    <p class="petunjuk">Teks bisa memakai kolom spreadsheet dalam kurung kurawal, mis. <code>{Nama_peserta}</code>, <code>{Nama_kegiatan}</code>, <code>{Tanggal_kegiatan}</code>, <code>{Tanggal ttd}</code>, <code>{Nomor sertif lengkap}</code>. Ukuran = ukuran font seperti di Canva (desain A4).</p>
-
-    <div class="panggung"><canvas id="kanvas"></canvas></div>
-
-    <div class="aksi">
-      <button id="btnSalin">Salin baris untuk spreadsheet</button>
-      <button class="sekunder" id="btnSalinJudul">Salin + judul kolom</button>
-      <button class="sekunder" id="btnTeks">+ Teks</button>
-      <button class="sekunder" id="btnQr">+ QR</button>
-      <button class="sekunder" id="btnHapus">Hapus elemen terpilih</button>
-    </div>
-
-    <div class="tabel"><table id="tabel"></table></div>
   </div>
 
   <script src="assets/qrcode.js"></script>
   <script src="assets/pdf-lib.min.js"></script>
   <script src="assets/app.js"></script>
   <script>
+  (function () {
     const C = window.CONFIG;
     document.documentElement.style.setProperty('--utama', C.WARNA_UTAMA || '#7a1520');
     const $ = (id) => document.getElementById(id);
-    const canvas = $('kanvas');
-    const KOL = SERT.KOLOM_DESAIN;
-    let desain = [], contoh = {}, latarLokal = null, kotak = [], pilih = -1, info = { W: 1, H: 1 };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
+    const pesan = (el, t, ok) => { $(el).innerHTML = t ? `<div class="pesan ${ok ? 'ok' : 'err'}">${esc(t)}</div>` : ''; };
+    const linkSertif = (lengkap) => new URL('./', location.href).href + '?id=' + encodeURIComponent(lengkap);
+    async function salin(teks) {
+      try { await navigator.clipboard.writeText(teks); }
+      catch { const ta = document.createElement('textarea'); ta.value = teks; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      toast('Tersalin. Tempel di WhatsApp atau Excel.');
+    }
 
-    function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+    let PW = '', INFO = { tahun: [], desain: [] };
+    const cacheDesain = {};
+    async function desainOf(kode) {
+      if (!cacheDesain[kode]) cacheDesain[kode] = SERT.ambilDesain(kode);
+      return cacheDesain[kode];
+    }
+    async function adm(aksi, data) {
+      const r = await SERT.admin(aksi, PW, data);
+      if (r && r.login === false) { keluar(); throw new Error('Sesi berakhir, silakan masuk lagi.'); }
+      return r;
+    }
 
+    /* ---------------- Navigasi ---------------- */
+    const VIEWS = ['menu', 'edit', 'input', 'editor'];
+    const JUDUL = { menu: 'Admin Sertifikat', edit: 'Edit sertifikat', input: 'Input sertifikat baru', editor: 'Desain sertifikat' };
+    function tampil(v) {
+      VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
+      $('judulHalaman').textContent = JUDUL[v];
+      $('btnMenu').hidden = v === 'menu';
+      window.scrollTo(0, 0);
+    }
+    $('btnMenu').onclick = () => tampil('menu');
+    document.querySelectorAll('.pilihan[data-ke]').forEach((b) => b.onclick = () => {
+      const ke = b.dataset.ke;
+      if (ke === 'edit') { tampil('edit'); $('qEdit').focus(); }
+      if (ke === 'input') mulaiInput();
+      if (ke === 'desainbaru') bukaEditor('baru');
+    });
+    $('lnkUbahDesain').onclick = (e) => { e.preventDefault(); bukaEditor('ubah'); };
+
+    /* ---------------- Login ---------------- */
+    function keluar() { PW = ''; $('v-app').hidden = true; $('v-login').hidden = false; $('pw').value = ''; $('pw').focus(); }
+    $('btnKeluar').onclick = keluar;
+    $('formLogin').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const btn = $('btnLogin'); btn.disabled = true; pesan('loginPesan', '');
+      try {
+        const r = await SERT.admin('login', $('pw').value);
+        if (!r.ok) { pesan('loginPesan', r.pesan || 'Gagal masuk'); return; }
+        PW = $('pw').value; INFO = r;
+        $('v-login').hidden = true; $('v-app').hidden = false; tampil('menu');
+      } catch (e) { pesan('loginPesan', e.message); }
+      finally { btn.disabled = false; }
+    });
+
+    /* ---------------- EDIT ---------------- */
+    let editRow = null;
+    const KOLOM_EDIT = ['Nomor_sertifikat', 'Nomor sertif lengkap', 'Nama_peserta', 'Nama_kegiatan', 'Tanggal_kegiatan', 'Tanggal ttd',
+      'Nama_pembicara', 'Instansi_pembicara', 'Pemverifikasi', 'Pemberi_sertifikat', 'Keterangan', 'kode_desain', 'Email_peserta', 'nis'];
+    $('formCariEdit').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const q = $('qEdit').value.trim(); if (!q) return;
+      $('hasilCariEdit').innerHTML = '<p class="muted">Mencari…</p>';
+      $('kartuFormEdit').hidden = true;
+      try {
+        const r = await adm('cari', { q });
+        if (!r.ok) throw new Error(r.pesan);
+        if (!r.hasil.length) { $('hasilCariEdit').innerHTML = '<p class="muted">Tidak ada yang cocok.</p>'; return; }
+        $('hasilCariEdit').innerHTML = r.hasil.map((h, i) => `<button data-i="${i}"><b>${esc(h.Nama_peserta)}</b> · ${esc(h['Nomor sertif lengkap'])}<small>Tab ${esc(h._tab)} · ${esc((h.Nama_kegiatan || '').slice(0, 110))}</small></button>`).join('');
+        $('hasilCariEdit').querySelectorAll('button').forEach((b) => b.onclick = () => bukaEdit(r.hasil[+b.dataset.i]));
+        if (r.hasil.length === 1) bukaEdit(r.hasil[0]);
+      } catch (e) { $('hasilCariEdit').innerHTML = `<div class="pesan err">${esc(e.message)}</div>`; }
+    });
+    function bukaEdit(row) {
+      editRow = row;
+      $('kartuFormEdit').hidden = false; $('pratinjauEdit').hidden = true; pesan('pesanEdit', '');
+      $('judulEdit').textContent = row.Nama_peserta;
+      $('subEdit').textContent = 'Tab ' + row._tab + ', baris ' + row._baris + ' di spreadsheet';
+      const kolom = KOLOM_EDIT.concat(Object.keys(row).filter((k) => !k.startsWith('_') && !KOLOM_EDIT.includes(k)));
+      $('formEdit').innerHTML = kolom.map((k) => {
+        const v = esc(row[k] ?? '');
+        const penuh = ['Nama_kegiatan', 'Pemverifikasi', 'Pemberi_sertifikat', 'Keterangan'].includes(k) ? ' penuh' : '';
+        if (k === 'kode_desain') return `<label class="f">kode_desain<select data-k="${esc(k)}">${INFO.desain.map((d) => `<option ${d === row[k] ? 'selected' : ''}>${esc(d)}</option>`).join('')}${INFO.desain.includes(row[k]) || !row[k] ? '' : `<option selected>${v}</option>`}</select></label>`;
+        if (k === 'Nama_kegiatan') return `<label class="f${penuh}">${esc(k)}<textarea data-k="${esc(k)}">${v}</textarea></label>`;
+        return `<label class="f${penuh}">${esc(k)}<input data-k="${esc(k)}" value="${v}"></label>`;
+      }).join('');
+      $('kartuFormEdit').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function dataEdit() {
+      const o = {};
+      $('formEdit').querySelectorAll('[data-k]').forEach((el) => { o[el.dataset.k] = el.value.trim(); });
+      return o;
+    }
+    $('btnSimpanEdit').onclick = async (ev) => {
+      ev.target.disabled = true; pesan('pesanEdit', '');
+      try {
+        const data = dataEdit();
+        const r = await adm('simpan_edit', { tab: editRow._tab, baris: editRow._baris, data });
+        if (!r.ok) throw new Error(r.pesan);
+        Object.assign(editRow, data);
+        pesan('pesanEdit', 'Tersimpan. Perubahan langsung berlaku di halaman verifikasi.', true);
+      } catch (e) { pesan('pesanEdit', e.message); }
+      finally { ev.target.disabled = false; }
+    };
+    $('btnLihatEdit').onclick = async () => {
+      const data = dataEdit();
+      $('pratinjauEdit').hidden = false;
+      try { const d = await desainOf(data.kode_desain || 'default'); await SERT.render($('pratinjauEdit').querySelector('canvas'), d.desain, data); }
+      catch (e) { pesan('pesanEdit', e.message); }
+    };
+
+    /* ---------------- INPUT BARU ---------------- */
+    let inKode = null, inPrep = null;
+    function langkah(n) {
+      document.querySelectorAll('#v-input [data-langkah]').forEach((k) => k.hidden = +k.dataset.langkah !== n);
+      document.querySelectorAll('#langkahInput span').forEach((s) => s.classList.toggle('aktif', +s.dataset.l === n));
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('[data-mundur]').forEach((b) => b.onclick = () => langkah(+b.dataset.mundur));
+
+    async function mulaiInput(kodeTerpilih) {
+      tampil('input'); langkah(1);
+      document.querySelectorAll('[id^="u_"]').forEach((el) => { if (!['u_Pemverifikasi', 'u_Pemberi_sertifikat'].includes(el.id)) el.value = ''; });
+      $('tbPeserta').innerHTML = ''; $('pratinjauInput').hidden = true; pesan('pesanInput', '');
+      $('inTahun').innerHTML = INFO.tahun.map((t) => `<option>${esc(t)}</option>`).join('');
+      $('inTahun').value = INFO.tahun.includes(String(new Date().getFullYear())) ? String(new Date().getFullYear()) : INFO.tahun[INFO.tahun.length - 1];
+      inKode = kodeTerpilih || null;
+      const g = $('gridDesain');
+      g.innerHTML = INFO.desain.map((k) => `<button class="desain-item${k === inKode ? ' pilih' : ''}" data-k="${esc(k)}"><canvas width="10" height="7"></canvas><b>${esc(k)}</b></button>`).join('');
+      g.querySelectorAll('.desain-item').forEach((b) => {
+        b.onclick = () => { inKode = b.dataset.k; g.querySelectorAll('.desain-item').forEach((x) => x.classList.toggle('pilih', x === b)); };
+        desainOf(b.dataset.k).then((d) => SERT.render(b.querySelector('canvas'), d.desain, d.contoh || {})).catch(() => {});
+      });
+    }
+    $('ke2').onclick = async (ev) => {
+      if (!inKode) return toast('Pilih desain dulu.');
+      ev.target.disabled = true;
+      try {
+        inPrep = await adm('persiapan', { tab: $('inTahun').value });
+        if (!inPrep.ok) throw new Error(inPrep.pesan);
+        const t = inPrep.terakhir || {};
+        ['Pemverifikasi', 'Pemberi_sertifikat'].forEach((k) => { if (!$('u_' + k).value) $('u_' + k).value = t[k] || ''; });
+        $('u_Tanggal ttd').placeholder = t['Tanggal ttd'] ? 'terakhir: ' + t['Tanggal ttd'] : 'mis. Jakarta, 14 Desember 2026';
+        $('inFormat').value = inPrep.format;
+        nomorPertama();
+        langkah(2);
+      } catch (e) { toast(e.message); }
+      finally { ev.target.disabled = false; }
+    };
+    const pad = (n) => String(n).padStart(3, '0');
+    function nomorKe(i) { return ($('inFormat').value || '{no}').replace('{no}', pad(inPrep.berikut + i)); }
+    function nomorPertama() { $('inMulai').value = nomorKe(0); }
+    $('inFormat').addEventListener('input', () => { nomorPertama(); nomorTabel(); });
+    $('ke3').onclick = () => {
+      if (!$('u_Nama_kegiatan').value.trim()) return toast('Nama kegiatan wajib diisi.');
+      if (!$('inFormat').value.includes('{no}')) return toast('Format nomor harus memuat {no}.');
+      if (!$('tbPeserta').children.length) buatBaris(+$('inJumlah').value || 1);
+      langkah(3);
+    };
+    function barisHTML(p) {
+      return `<tr><td class="no"></td><td><input data-k="Nama_peserta" value="${esc(p.nama || '')}" placeholder="Nama lengkap"></td>
+        <td><input data-k="Email_peserta" value="${esc(p.email || '')}"></td><td><input data-k="nis" value="${esc(p.nis || '')}"></td>
+        <td><button class="hapus" title="Hapus baris" aria-label="Hapus baris">✕</button></td></tr>`;
+    }
+    function nomorTabel() {
+      [...$('tbPeserta').children].forEach((tr, i) => { tr.querySelector('.no').textContent = nomorKe(i); });
+      $('inJumlah').value = $('tbPeserta').children.length || 1;
+    }
+    function buatBaris(n) {
+      const tb = $('tbPeserta'), sekarang = tb.children.length;
+      if (n > sekarang) tb.insertAdjacentHTML('beforeend', Array.from({ length: n - sekarang }, () => barisHTML({})).join(''));
+      else while (tb.children.length > n) tb.lastElementChild.remove();
+      nomorTabel();
+    }
+    $('btnBuatBaris').onclick = () => buatBaris(Math.max(1, Math.min(500, +$('inJumlah').value || 1)));
+    $('tbPeserta').addEventListener('click', (e) => { if (e.target.closest('.hapus')) { e.target.closest('tr').remove(); nomorTabel(); } });
+    $('btnTempel').onclick = () => {
+      const baris = $('inTempel').value.split(/\r?\n/).map((l) => l.split('\t').map((s) => s.trim())).filter((c) => c[0]);
+      if (!baris.length) return toast('Belum ada yang ditempel.');
+      $('tbPeserta').innerHTML = baris.map((c) => barisHTML({ nama: c[0], email: c[1], nis: c[2] })).join('');
+      nomorTabel(); $('inTempel').value = '';
+      toast(baris.length + ' peserta dimasukkan.');
+    };
+    function dataUmum() {
+      const o = { kode_desain: inKode };
+      document.querySelectorAll('[id^="u_"]').forEach((el) => { o[el.id.slice(2)] = el.value.trim(); });
+      return o;
+    }
+    function dataPeserta() {
+      return [...$('tbPeserta').children].map((tr) => {
+        const o = {}; tr.querySelectorAll('[data-k]').forEach((el) => { o[el.dataset.k] = el.value.trim(); }); return o;
+      }).filter((p) => p.Nama_peserta);
+    }
+    $('btnPratinjauInput').onclick = async () => {
+      const p = dataPeserta()[0] || { Nama_peserta: 'NAMA PESERTA' };
+      const data = Object.assign(dataUmum(), p, { Nomor_sertifikat: pad(inPrep.berikut), 'Nomor sertif lengkap': nomorKe(0) });
+      $('pratinjauInput').hidden = false;
+      try { const d = await desainOf(inKode); await SERT.render($('pratinjauInput').querySelector('canvas'), d.desain, data); }
+      catch (e) { pesan('pesanInput', e.message); }
+    };
+    $('btnSimpanInput').onclick = async (ev) => {
+      const peserta = dataPeserta();
+      if (!peserta.length) return pesan('pesanInput', 'Isi minimal satu nama peserta.');
+      ev.target.disabled = true; pesan('pesanInput', 'Menyimpan ' + peserta.length + ' sertifikat…', true);
+      try {
+        const r = await adm('tambah', { tab: $('inTahun').value, umum: dataUmum(), peserta, format: $('inFormat').value });
+        if (!r.ok) throw new Error(r.pesan);
+        $('subHasil').textContent = r.hasil.length + ' sertifikat ditambahkan ke tab ' + $('inTahun').value + ' dengan desain ' + inKode + '.';
+        $('tbHasil').innerHTML = r.hasil.map((h) => `<tr><td>${esc(h.lengkap)}</td><td>${esc(h.nama)}</td><td><a href="${esc(linkSertif(h.lengkap))}" target="_blank" rel="noopener">Buka</a></td></tr>`).join('');
+        $('btnSalinHasil').onclick = () => salin(['Nama\tNomor\tLink'].concat(r.hasil.map((h) => h.nama + '\t' + h.lengkap + '\t' + linkSertif(h.lengkap))).join('\n'));
+        $('tbPeserta').innerHTML = ''; pesan('pesanInput', ''); $('pratinjauInput').hidden = true;
+        langkah(4);
+      } catch (e) { pesan('pesanInput', e.message); }
+      finally { ev.target.disabled = false; }
+    };
+    $('btnInputLagi').onclick = () => mulaiInput();
+
+    /* ---------------- EDITOR DESAIN ---------------- */
+    let ed = { mode: 'baru', desain: [], contoh: {}, lokal: null, file: null, kotak: [], pilih: -1, info: { W: 1, H: 1 } };
+    const EK = SERT.KOLOM_DESAIN.slice(1);
+    async function bukaEditor(mode) {
+      ed = { mode, desain: [], contoh: {}, lokal: null, file: null, kotak: [], pilih: -1, info: { W: 1, H: 1 } };
+      tampil('editor'); pesan('pesanEditor', '');
+      $('edFile').value = '';
+      $('judulEditor').textContent = mode === 'baru' ? 'Desain baru' : 'Ubah posisi desain';
+      $('subEditor').hidden = mode !== 'baru';
+      $('wrapPilihKode').hidden = mode === 'baru';
+      $('edKode').closest('label').hidden = mode !== 'baru';
+      $('edTemplate').closest('label').hidden = mode !== 'baru';
+      const opsi = INFO.desain.map((k) => `<option>${esc(k)}</option>`).join('');
+      $('edPilihKode').innerHTML = opsi; $('edTemplate').innerHTML = opsi;
+      $('edKode').value = '';
+      $('edSimpan').textContent = mode === 'baru' ? 'Simpan desain & lanjut input peserta' : 'Simpan perubahan desain';
+      await muatTemplate(mode === 'baru' ? (INFO.desain.find((k) => k !== 'default') || INFO.desain[0]) : INFO.desain[0]);
+    }
+    async function muatTemplate(kode) {
+      const d = await desainOf(kode);
+      ed.desain = d.desain.map((e) => Object.assign({}, e));
+      ed.contoh = d.contoh || {};
+      if (ed.mode === 'baru') $('edTemplate').value = kode; else $('edPilihKode').value = kode;
+      ed.pilih = -1; edTabel(); edGambar();
+    }
+    $('edTemplate').onchange = (e) => muatTemplate(e.target.value).then(() => { if (ed.lokal) edGambar(); });
+    $('edPilihKode').onchange = (e) => muatTemplate(e.target.value);
+    $('edFile').onchange = (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      ed.file = f; ed.lokal = URL.createObjectURL(f); edGambar();
+    };
     let antre = false;
-    function gambar() {
+    function edGambar() {
       if (antre) return; antre = true;
       requestAnimationFrame(async () => {
         antre = false;
         try {
-          info = await SERT.render(canvas, desain, contoh, { latar: latarLokal });
-          kotak = info.kotak;
-          const k = kotak.find((k) => k.i === pilih);
+          ed.info = await SERT.render($('edKanvas'), ed.desain, ed.contoh, { latar: ed.lokal });
+          ed.kotak = ed.info.kotak;
+          const k = ed.kotak.find((k) => k.i === ed.pilih);
           if (k) {
-            const ctx = canvas.getContext('2d');
-            ctx.save(); ctx.setLineDash([12, 8]); ctx.lineWidth = Math.max(2, info.W / 600);
+            const ctx = $('edKanvas').getContext('2d');
+            ctx.save(); ctx.setLineDash([12, 8]); ctx.lineWidth = Math.max(2, ed.info.W / 600);
             ctx.strokeStyle = '#d6336c'; ctx.strokeRect(k.x - 8, k.y - 8, k.w + 16, k.h + 16); ctx.restore();
           }
         } catch (e) { toast(e.message); }
       });
     }
-
-    function tabel() {
-      const t = $('tabel');
-      const kol = KOL.slice(1);
-      t.innerHTML = '<tr><th>#</th>' + kol.map((k) => `<th>${k}</th>`).join('') + '</tr>' +
-        desain.map((e, i) => `<tr data-i="${i}" class="${i === pilih ? 'pilih' : ''}"><td>${i + 1}</td>` + kol.map((k) => {
-          const v = String(e[k] ?? '').replace(/"/g, '&quot;');
+    function edTabel() {
+      $('edTabel').innerHTML = '<tr><th>#</th>' + EK.map((k) => `<th>${k}</th>`).join('') + '</tr>' +
+        ed.desain.map((e, i) => `<tr data-i="${i}" class="${i === ed.pilih ? 'pilih' : ''}"><td>${i + 1}</td>` + EK.map((k) => {
+          const v = esc(e[k] ?? '');
           if (k === 'elemen') return `<td><select data-k="elemen">${['latar', 'teks', 'qr'].map((o) => `<option ${o === e.elemen ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
           if (k === 'rata') return `<td><select data-k="rata">${['', 'tengah', 'kiri', 'kanan'].map((o) => `<option ${o === (e.rata || '') ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
           if (k === 'tebal' || k === 'kapital') return `<td><select data-k="${k}">${['', 'ya'].map((o) => `<option ${o === (e[k] || '') ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
+          if (k === 'isi' && e.elemen === 'latar') return `<td><input class="isi" data-k="isi" value="${v}" readonly title="Diisi otomatis saat menyimpan gambar baru"></td>`;
           const cls = k === 'isi' ? 'isi' : k === 'warna' ? 'warna' : k === 'font' ? 'font' : 'angka';
           return `<td><input class="${cls}" data-k="${k}" value="${v}"></td>`;
         }).join('') + '</tr>').join('');
     }
-    $('tabel').addEventListener('input', (ev) => {
-      const tr = ev.target.closest('tr'); if (!tr) return;
-      desain[+tr.dataset.i][ev.target.dataset.k] = ev.target.value;
-      gambar();
-    });
-    $('tabel').addEventListener('focusin', (ev) => {
+    $('edTabel').addEventListener('input', (ev) => {
       const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
-      pilih = +tr.dataset.i;
-      document.querySelectorAll('#tabel tr').forEach((r) => r.classList.toggle('pilih', r === tr));
-      gambar();
+      ed.desain[+tr.dataset.i][ev.target.dataset.k] = ev.target.value; edGambar();
     });
-
-    // Seret elemen di canvas
+    $('edTabel').addEventListener('focusin', (ev) => {
+      const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
+      ed.pilih = +tr.dataset.i;
+      $('edTabel').querySelectorAll('tr').forEach((r) => r.classList.toggle('pilih', r === tr)); edGambar();
+    });
     let seret = null;
-    function titik(ev) {
-      const r = canvas.getBoundingClientRect();
-      return { x: (ev.clientX - r.left) * canvas.width / r.width, y: (ev.clientY - r.top) * canvas.height / r.height };
-    }
-    canvas.addEventListener('pointerdown', (ev) => {
+    const kanvas = $('edKanvas');
+    function titik(ev) { const r = kanvas.getBoundingClientRect(); return { x: (ev.clientX - r.left) * kanvas.width / r.width, y: (ev.clientY - r.top) * kanvas.height / r.height }; }
+    kanvas.addEventListener('pointerdown', (ev) => {
       const p = titik(ev);
-      const k = [...kotak].reverse().find((k) => p.x >= k.x - 10 && p.x <= k.x + k.w + 10 && p.y >= k.y - 10 && p.y <= k.y + k.h + 10);
-      pilih = k ? k.i : -1;
-      if (k) {
-        const e = desain[k.i];
-        seret = { p, x: parseFloat(e.x) || 50, y: parseFloat(e.y) || 50 };
-        canvas.setPointerCapture(ev.pointerId); canvas.classList.add('seret');
-      }
-      tabel(); gambar();
+      const k = [...ed.kotak].reverse().find((k) => p.x >= k.x - 10 && p.x <= k.x + k.w + 10 && p.y >= k.y - 10 && p.y <= k.y + k.h + 10);
+      ed.pilih = k ? k.i : -1;
+      if (k) { const e = ed.desain[k.i]; seret = { p, x: parseFloat(e.x) || 50, y: parseFloat(e.y) || 50 }; kanvas.setPointerCapture(ev.pointerId); kanvas.classList.add('seret'); }
+      edTabel(); edGambar();
     });
-    canvas.addEventListener('pointermove', (ev) => {
+    kanvas.addEventListener('pointermove', (ev) => {
       if (!seret) return;
-      const p = titik(ev), e = desain[pilih];
-      e.x = String(Math.round((seret.x + (p.x - seret.p.x) / info.W * 100) * 10) / 10);
-      e.y = String(Math.round((seret.y + (p.y - seret.p.y) / info.H * 100) * 10) / 10);
-      const tr = document.querySelector(`#tabel tr[data-i="${pilih}"]`);
+      const p = titik(ev), e = ed.desain[ed.pilih];
+      e.x = String(Math.round((seret.x + (p.x - seret.p.x) / ed.info.W * 100) * 10) / 10);
+      e.y = String(Math.round((seret.y + (p.y - seret.p.y) / ed.info.H * 100) * 10) / 10);
+      const tr = $('edTabel').querySelector(`tr[data-i="${ed.pilih}"]`);
       if (tr) { tr.querySelector('[data-k="x"]').value = e.x; tr.querySelector('[data-k="y"]').value = e.y; }
-      gambar();
+      edGambar();
     });
-    const lepas = () => { seret = null; canvas.classList.remove('seret'); };
-    canvas.addEventListener('pointerup', lepas);
-    canvas.addEventListener('pointercancel', lepas);
+    const lepas = () => { seret = null; kanvas.classList.remove('seret'); };
+    kanvas.addEventListener('pointerup', lepas); kanvas.addEventListener('pointercancel', lepas);
+    $('edTeks').onclick = () => { ed.desain.push({ elemen: 'teks', isi: 'Teks baru', x: '50', y: '50', ukuran: '20', warna: '#000000', font: 'Lora', rata: 'tengah', lebar: '70' }); ed.pilih = ed.desain.length - 1; edTabel(); edGambar(); };
+    $('edQr').onclick = () => { ed.desain.push({ elemen: 'qr', x: '50', y: '85', ukuran: '80' }); ed.pilih = ed.desain.length - 1; edTabel(); edGambar(); };
+    $('edHapus').onclick = () => { if (ed.pilih < 0 || ed.desain[ed.pilih].elemen === 'latar') return toast('Pilih elemen teks atau QR dulu.'); ed.desain.splice(ed.pilih, 1); ed.pilih = -1; edTabel(); edGambar(); };
 
-    // Tombol
-    function tsv(judul) {
-      const kode = $('kode').value.trim() || 'default';
-      const baris = desain.map((e) => KOL.map((k) => (k === 'kode_desain' ? kode : String(e[k] ?? '')).replace(/[\t\n]/g, ' ')).join('\t'));
-      return (judul ? KOL.join('\t') + '\n' : '') + baris.join('\n');
+    // Kecilkan gambar sebelum diunggah (JPEG, lebar maks 2400 px) agar sertifikat cepat dimuat
+    async function kompres(file) {
+      const img = await new Promise((ok, gagal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => gagal(new Error('Gambar tidak bisa dibaca')); i.src = URL.createObjectURL(file); });
+      const s = Math.min(1, 2400 / img.naturalWidth);
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+      return { nama: file.name.replace(/\.[^.]+$/, '') + '.jpg', mime: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.9).split(',')[1] };
     }
-    async function salin(teks) {
-      try { await navigator.clipboard.writeText(teks); }
-      catch { const ta = document.createElement('textarea'); ta.value = teks; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-      toast('Tersalin. Tempel (Ctrl+V) di tab "desain" pada spreadsheet.');
-    }
-    $('btnSalin').onclick = () => salin(tsv(false));
-    $('btnSalinJudul').onclick = () => salin(tsv(true));
-    $('btnTeks').onclick = () => { desain.push({ elemen: 'teks', isi: 'Teks baru {Nama_peserta}', x: '50', y: '50', ukuran: '20', warna: '#000000', font: 'Lora', lebar: '70' }); pilih = desain.length - 1; tabel(); gambar(); };
-    $('btnQr').onclick = () => { desain.push({ elemen: 'qr', x: '50', y: '85', ukuran: '90' }); pilih = desain.length - 1; tabel(); gambar(); };
-    $('btnHapus').onclick = () => { if (pilih < 0 || desain[pilih].elemen === 'latar') return toast('Pilih elemen teks/QR dulu.'); desain.splice(pilih, 1); pilih = -1; tabel(); gambar(); };
-    $('fileLatar').onchange = (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      latarLokal = URL.createObjectURL(f);
-      const l = desain.find((e) => e.elemen === 'latar');
-      if (l) l.isi = 'desain/' + f.name.replace(/\s+/g, '-');
-      tabel(); gambar();
-      toast('Gambar dicoba dari komputer. Jangan lupa unggah file ini ke folder desain/ di GitHub.');
-    };
-
-    async function muat(kode) {
-      const r = await SERT.ambilDesain(kode);
-      if (!r.ok) return toast(r.pesan || 'Gagal memuat desain');
-      desain = r.desain.map((e) => Object.assign({}, e));
-      contoh = r.contoh || {};
-      $('kode').value = kode; latarLokal = null; $('fileLatar').value = ''; pilih = -1;
-      const n = $('nomorContoh').value.trim();
-      if (n) { const s = await SERT.ambilSertifikat(n); if (s.ok) contoh = s.peserta; }
-      tabel(); gambar();
-    }
-    $('pilihKode').onchange = (ev) => muat(ev.target.value);
-    $('nomorContoh').onchange = async (ev) => {
-      const s = await SERT.ambilSertifikat(ev.target.value);
-      if (s.ok) { contoh = s.peserta; gambar(); } else toast('Nomor tidak ditemukan');
-    };
-
-    async function mulai() {
-      $('login').hidden = true;
-      $('adminApp').hidden = false;
+    $('edSimpan').onclick = async (ev) => {
+      const kode = ed.mode === 'baru' ? $('edKode').value.trim().toLowerCase() : $('edPilihKode').value;
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(kode)) return pesan('pesanEditor', 'Kode desain hanya huruf kecil, angka, dan tanda minus. Contoh: lomba-2027');
+      if (ed.mode === 'baru' && INFO.desain.includes(kode)) return pesan('pesanEditor', 'Kode "' + kode + '" sudah dipakai. Pakai nama lain.');
+      if (ed.mode === 'baru' && !ed.file) return pesan('pesanEditor', 'Pilih gambar desain dari komputer dulu.');
+      ev.target.disabled = true; pesan('pesanEditor', 'Menyimpan desain…', true);
       try {
-        const r = await SERT.daftarDesain();
-        $('pilihKode').innerHTML = r.desain.map((k) => `<option>${k}</option>`).join('');
-        await muat(r.desain[0] || 'default');
-      } catch (e) { toast('Gagal memuat: ' + e.message); }
-    }
+        const gambar = ed.file ? await kompres(ed.file) : null;
+        const r = await adm('simpan_desain', { kode, baris: ed.desain, gambar });
+        if (!r.ok) throw new Error(r.pesan);
+        delete cacheDesain[kode];
+        if (!INFO.desain.includes(kode)) INFO.desain.push(kode);
+        if (ed.mode === 'baru') { toast('Desain ' + kode + ' tersimpan.'); mulaiInput(kode); }
+        else pesan('pesanEditor', 'Desain ' + kode + ' tersimpan. Perubahan langsung berlaku.', true);
+      } catch (e) { pesan('pesanEditor', e.message); }
+      finally { ev.target.disabled = false; }
+    };
 
-    // ---------- Login admin ----------
-    async function sha256(t) {
-      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
-      return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
-    }
-    const KUNCI = 'sertif_admin';
-    $('formLogin').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const h = await sha256($('pw').value);
-      if (h === C.ADMIN_HASH) {
-        try { sessionStorage.setItem(KUNCI, h); } catch {}
-        mulai();
-      } else {
-        $('pwSalah').hidden = false; $('pw').select();
-      }
-    });
-    $('buatHash').addEventListener('click', async (ev) => {
-      ev.preventDefault();
-      const baru = prompt('Ketik password baru:');
-      if (!baru) return;
-      const h = await sha256(baru);
-      prompt('Salin kode ini ke ADMIN_HASH di config.js:', h);
-    });
-    let tersimpan = null;
-    try { tersimpan = sessionStorage.getItem(KUNCI); } catch {}
-    if (tersimpan && tersimpan === C.ADMIN_HASH) mulai();
-    else $('pw').focus();
+    if (!C.APPS_SCRIPT_URL) pesan('loginPesan', 'APPS_SCRIPT_URL di config.js belum diisi.');
+    $('pw').focus();
+  })();
   </script>
 </body>
 </html>
