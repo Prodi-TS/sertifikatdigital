@@ -25,8 +25,10 @@
     .link-kecil { margin-top: 18px; font-size: 14px; color: var(--redup); }
     .link-kecil a { color: var(--utama); }
     .langkah { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .langkah span { font-size: 13px; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--garis); color: var(--redup); }
-    .langkah span.aktif { background: var(--utama); border-color: var(--utama); color: #fff; }
+    .langkah button { font-size: 13px; font-weight: 500; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--garis); color: var(--redup); cursor: pointer; }
+    .langkah button:hover:not(:disabled):not(.aktif) { border-color: var(--utama); color: var(--utama); }
+    .langkah button.aktif { background: var(--utama); border-color: var(--utama); color: #fff; }
+    .langkah button:disabled { opacity: .45; cursor: default; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
     @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
     label.f { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--redup); font-weight: 500; }
@@ -56,10 +58,12 @@
     .hasil-cari button { text-align: left; background: #fff; color: var(--tinta); border: 1px solid var(--garis); display: block; font-weight: 400; }
     .hasil-cari button:hover { border-color: var(--utama); }
     .hasil-cari small { color: var(--redup); display: block; }
-    .panggung canvas { width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); cursor: grab; touch-action: none; background: #fff; }
+    .panggung canvas { width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 60px); display: block; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); cursor: grab; touch-action: none; background: #fff; }
     .panggung canvas.seret { cursor: grabbing; }
-    .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
-    @media (max-width: 900px) { .ed-grid { grid-template-columns: 1fr; } }
+    body.lebar .wrap { max-width: none; padding-left: 20px; padding-right: 20px; }
+    body.lebar #v-editor > .kartu { padding: 18px 20px; }
+    .ed-grid { display: grid; grid-template-columns: minmax(0, auto) 340px; justify-content: start; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .ed-grid { grid-template-columns: 1fr; } .panggung canvas { width: 100%; max-height: none; } }
     .ed-panel { position: sticky; top: 12px; background: #faf8f6; border: 1px solid var(--garis); border-radius: 12px; padding: 14px; max-height: calc(100vh - 24px); overflow-y: auto; }
     .ed-judul { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--redup); margin-bottom: 8px; }
     .ed-daftar { display: grid; gap: 6px; }
@@ -157,7 +161,7 @@
       <!-- INPUT BARU -->
       <section id="v-input" hidden>
         <div class="langkah" id="langkahInput">
-          <span data-l="1">1. Tahun & desain</span><span data-l="2">2. Data kegiatan</span><span data-l="3">3. Peserta</span><span data-l="4">4. Selesai</span>
+          <button type="button" data-l="1">1. Tahun & desain</button><button type="button" data-l="2">2. Data kegiatan</button><button type="button" data-l="3">3. Peserta</button><button type="button" data-l="4">4. Selesai</button>
         </div>
 
         <div class="kartu" data-langkah="1">
@@ -192,13 +196,17 @@
 
         <div class="kartu" data-langkah="3" hidden>
           <h2>Peserta</h2>
-          <p class="sub">Tentukan jumlah orang, lalu isi namanya. Bisa juga tempel langsung dari Excel.</p>
+          <p class="sub">Tentukan jumlah orang, lalu isi namanya.</p>
+          <div class="pesan ok" style="margin:0 0 14px">
+            <b>Tempel dari Excel:</b> blok kolom nama di Excel (boleh beserta kolom Email dan NIS di sebelahnya), tekan <b>Ctrl+C</b>,
+            lalu klik kotak <b>Nama peserta</b> baris pertama dan tekan <b>Ctrl+V</b>. Baris bertambah otomatis.
+          </div>
           <div class="baris-aksi">
             <label class="f" style="width:160px">Berapa orang?<input id="inJumlah" type="number" min="1" max="500" value="1"></label>
             <button class="sekunder" id="btnBuatBaris">Buat baris</button>
           </div>
           <details>
-            <summary>Tempel daftar dari Excel</summary>
+            <summary>Cara lain: tempel ke kotak teks</summary>
             <p class="muted" style="margin:6px 0">Salin kolom dari Excel: <b>Nama</b>, lalu (opsional) <b>Email</b> dan <b>NIS</b>. Satu orang per baris.</p>
             <textarea class="inp" id="inTempel" rows="5" placeholder="ANDI PRATAMA&#9;andi@gmail.com&#9;539251001&#10;SITI RAHMA"></textarea>
             <div class="aksi"><button class="sekunder" id="btnTempel">Masukkan ke tabel</button></div>
@@ -296,6 +304,7 @@
     const JUDUL = { menu: 'Admin Sertifikat', edit: 'Edit sertifikat', input: 'Input sertifikat baru', editor: 'Desain sertifikat' };
     function tampil(v) {
       VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
+      document.body.classList.toggle('lebar', v === 'editor');
       $('judulHalaman').textContent = JUDUL[v];
       $('btnMenu').hidden = v === 'menu';
       window.scrollTo(0, 0);
@@ -382,15 +391,30 @@
 
     /* ---------------- INPUT BARU ---------------- */
     let inKode = null, inPrep = null;
+    let langkahNow = 1, langkahMaks = 1;
     function langkah(n) {
+      langkahNow = n; langkahMaks = Math.max(langkahMaks, n);
       document.querySelectorAll('#v-input [data-langkah]').forEach((k) => k.hidden = +k.dataset.langkah !== n);
-      document.querySelectorAll('#langkahInput span').forEach((s) => s.classList.toggle('aktif', +s.dataset.l === n));
+      document.querySelectorAll('#langkahInput button').forEach((b) => {
+        const l = +b.dataset.l;
+        b.classList.toggle('aktif', l === n);
+        // setelah tersimpan (langkah 4) tidak bisa kembali, agar data tidak tersimpan dua kali
+        b.disabled = langkahMaks === 4 ? l !== 4 : (l > langkahMaks || l === 4);
+      });
       window.scrollTo(0, 0);
     }
     document.querySelectorAll('[data-mundur]').forEach((b) => b.onclick = () => langkah(+b.dataset.mundur));
+    $('langkahInput').addEventListener('click', async (ev) => {
+      const b = ev.target.closest('button[data-l]'); if (!b || b.disabled) return;
+      const n = +b.dataset.l;
+      if (n <= langkahNow) return langkah(n);
+      // maju lewat tombol langkah: jalankan pemeriksaan tiap langkah
+      if (langkahNow === 1 && !(await keLangkah2())) return;
+      if (n === 3 && langkahNow === 2) keLangkah3();
+    });
 
     async function mulaiInput(kodeTerpilih) {
-      tampil('input'); langkah(1);
+      tampil('input'); langkahMaks = 1; inPrepTab = null; langkah(1);
       document.querySelectorAll('[id^="u_"]').forEach((el) => { if (!['u_Pemverifikasi', 'u_Pemberi_sertifikat'].includes(el.id)) el.value = ''; });
       $('tbPeserta').innerHTML = ''; $('pratinjauInput').hidden = true; pesan('pesanInput', '');
       $('inTahun').innerHTML = INFO.tahun.map((t) => `<option>${esc(t)}</option>`).join('');
@@ -403,31 +427,41 @@
         desainOf(b.dataset.k).then((d) => SERT.render(b.querySelector('canvas'), d.desain, d.contoh || {})).catch(() => {});
       });
     }
-    $('ke2').onclick = async (ev) => {
-      if (!inKode) return toast('Pilih desain dulu.');
-      ev.target.disabled = true;
+    let inPrepTab = null;
+    async function keLangkah2() {
+      if (!inKode) { toast('Pilih desain dulu.'); return false; }
+      const btn = $('ke2'); btn.disabled = true;
       try {
-        inPrep = await adm('persiapan', { tab: $('inTahun').value });
-        if (!inPrep.ok) throw new Error(inPrep.pesan);
-        const t = inPrep.terakhir || {};
-        ['Pemverifikasi', 'Pemberi_sertifikat'].forEach((k) => { if (!$('u_' + k).value) $('u_' + k).value = t[k] || ''; });
-        $('u_Tanggal ttd').placeholder = t['Tanggal ttd'] ? 'terakhir: ' + t['Tanggal ttd'] : 'mis. Jakarta, 14 Desember 2026';
-        $('inFormat').value = inPrep.format;
-        nomorPertama();
+        const tab = $('inTahun').value;
+        if (inPrepTab !== tab) {
+          inPrep = await adm('persiapan', { tab });
+          if (!inPrep.ok) throw new Error(inPrep.pesan);
+          const t = inPrep.terakhir || {};
+          ['Pemverifikasi', 'Pemberi_sertifikat'].forEach((k) => { if (!$('u_' + k).value) $('u_' + k).value = t[k] || ''; });
+          $('u_Tanggal ttd').placeholder = t['Tanggal ttd'] ? 'terakhir: ' + t['Tanggal ttd'] : 'mis. Jakarta, 14 Desember 2026';
+          $('inFormat').value = inPrep.format;
+          inPrepTab = tab;
+        }
+        nomorPertama(); nomorTabel();
         langkah(2);
-      } catch (e) { toast(e.message); }
-      finally { ev.target.disabled = false; }
-    };
+        return true;
+      } catch (e) { toast(e.message); return false; }
+      finally { btn.disabled = false; }
+    }
+    $('ke2').onclick = () => keLangkah2();
     const pad = (n) => String(n).padStart(3, '0');
     function nomorKe(i) { return ($('inFormat').value || '{no}').replace('{no}', pad(inPrep.berikut + i)); }
     function nomorPertama() { $('inMulai').value = nomorKe(0); }
     $('inFormat').addEventListener('input', () => { nomorPertama(); nomorTabel(); });
-    $('ke3').onclick = () => {
-      if (!$('u_Nama_kegiatan').value.trim()) return toast('Nama kegiatan wajib diisi.');
-      if (!$('inFormat').value.includes('{no}')) return toast('Format nomor harus memuat {no}.');
+    function keLangkah3() {
+      if (!$('u_Nama_kegiatan').value.trim()) { toast('Nama kegiatan wajib diisi.'); return false; }
+      if (!$('inFormat').value.includes('{no}')) { toast('Format nomor harus memuat {no}.'); return false; }
       if (!$('tbPeserta').children.length) buatBaris(+$('inJumlah').value || 1);
+      nomorTabel(); $('pratinjauInput').hidden = true;
       langkah(3);
-    };
+      return true;
+    }
+    $('ke3').onclick = () => keLangkah3();
     function barisHTML(p) {
       return `<tr><td class="no"></td><td><input data-k="Nama_peserta" value="${esc(p.nama || '')}" placeholder="Nama lengkap"></td>
         <td><input data-k="Email_peserta" value="${esc(p.email || '')}"></td><td><input data-k="nis" value="${esc(p.nis || '')}"></td>
@@ -445,6 +479,29 @@
     }
     $('btnBuatBaris').onclick = () => buatBaris(Math.max(1, Math.min(500, +$('inJumlah').value || 1)));
     $('tbPeserta').addEventListener('click', (e) => { if (e.target.closest('.hapus')) { e.target.closest('tr').remove(); nomorTabel(); } });
+    // Tempel langsung dari Excel/Google Sheets ke tabel (banyak baris & kolom sekaligus)
+    const KOLOM_TABEL = ['Nama_peserta', 'Email_peserta', 'nis'];
+    $('tbPeserta').addEventListener('paste', (ev) => {
+      const input = ev.target.closest('input[data-k]'); if (!input) return;
+      const teks = (ev.clipboardData || window.clipboardData).getData('text');
+      if (!/[\t\n]/.test(teks.replace(/\r?\n$/, ''))) return; // satu nilai biasa: biarkan tempel normal
+      ev.preventDefault();
+      let baris = teks.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map((l) => l.split('\t').map((s) => s.trim()));
+      if (baris.length && /^nama/i.test(baris[0][0] || '')) baris = baris.slice(1); // lewati judul kolom
+      baris = baris.filter((c) => c.some(Boolean));
+      if (!baris.length) return;
+      const tb = $('tbPeserta');
+      const mulai = [...tb.children].indexOf(input.closest('tr'));
+      const kol = KOLOM_TABEL.indexOf(input.dataset.k);
+      const perlu = mulai + baris.length;
+      if (tb.children.length < perlu) tb.insertAdjacentHTML('beforeend', Array.from({ length: perlu - tb.children.length }, () => barisHTML({})).join(''));
+      baris.forEach((c, i) => {
+        const tr = tb.children[mulai + i];
+        c.forEach((v, j) => { const k = KOLOM_TABEL[kol + j]; if (k) tr.querySelector(`[data-k="${k}"]`).value = v; });
+      });
+      nomorTabel();
+      toast(baris.length + ' peserta ditempel.');
+    });
     $('btnTempel').onclick = () => {
       const baris = $('inTempel').value.split(/\r?\n/).map((l) => l.split('\t').map((s) => s.trim())).filter((c) => c[0]);
       if (!baris.length) return toast('Belum ada yang ditempel.');
