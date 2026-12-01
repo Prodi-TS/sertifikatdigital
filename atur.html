@@ -58,12 +58,23 @@
     .hasil-cari small { color: var(--redup); display: block; }
     .panggung canvas { width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.08); cursor: grab; touch-action: none; background: #fff; }
     .panggung canvas.seret { cursor: grabbing; }
-    .ed td input { font-size: 13px; padding: 6px 8px; }
-    .ed td input.isi { min-width: 260px; }
-    .ed td input.angka { width: 66px; }
-    .ed td input.warna { width: 86px; }
-    .ed td input.font { width: 120px; }
-    .ed tr.pilih td { background: #fdf1f1; }
+    .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .ed-grid { grid-template-columns: 1fr; } }
+    .ed-panel { position: sticky; top: 12px; background: #faf8f6; border: 1px solid var(--garis); border-radius: 12px; padding: 14px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .ed-judul { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--redup); margin-bottom: 8px; }
+    .ed-daftar { display: grid; gap: 6px; }
+    .ed-daftar button { background: #fff; color: var(--tinta); border: 1px solid var(--garis); font-weight: 500; font-size: 13px; padding: 8px 10px; justify-content: flex-start; text-align: left; width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; }
+    .ed-daftar button.pilih { border-color: var(--utama); background: #fdf1f1; color: var(--utama); }
+    .ed-daftar button small { color: var(--redup); font-weight: 600; margin-right: 6px; text-transform: uppercase; font-size: 11px; }
+    .ed-tambah { display: flex; gap: 8px; margin: 10px 0 14px; }
+    .ed-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid var(--garis); padding-top: 14px; }
+    .ed-form:empty { display: none; }
+    .ed-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--redup); font-weight: 600; }
+    .ed-form label.penuh { grid-column: 1 / -1; }
+    .ed-form input, .ed-form select, .ed-form textarea { font: inherit; font-size: 14px; padding: 7px 9px; border: 1px solid var(--garis); border-radius: 8px; background: #fff; color: var(--tinta); width: 100%; min-width: 0; }
+    .ed-form textarea { min-height: 64px; resize: vertical; }
+    .ed-form input[type=color] { padding: 2px; height: 36px; }
+    .ed-form .hapus-el { grid-column: 1 / -1; background: #fff; color: var(--gagal); border: 1px solid #f1c6c6; }
     .pesan { padding: 10px 14px; border-radius: 10px; font-size: 14px; margin-top: 12px; }
     .pesan.ok { background: var(--valid-bg); color: var(--valid); }
     .pesan.err { background: var(--gagal-bg); color: var(--gagal); }
@@ -227,13 +238,20 @@
             <label class="f">Mulai dari tata letak<select id="edTemplate"></select></label>
           </div>
           <p class="muted" style="margin:0 0 12px">Seret teks atau QR di gambar untuk memindahkan. Ukuran = ukuran font seperti di Canva. Teks bisa memakai <b>{Nama_peserta}</b>, <b>{Nama_kegiatan}</b>, <b>{Tanggal_kegiatan}</b>, <b>{Tanggal ttd}</b>, <b>{Nomor sertif lengkap}</b>.</p>
-          <div class="panggung"><canvas id="edKanvas"></canvas></div>
-          <div class="aksi">
-            <button class="sekunder btn-kecil" id="edTeks">+ Teks</button>
-            <button class="sekunder btn-kecil" id="edQr">+ QR</button>
-            <button class="sekunder btn-kecil" id="edHapus">Hapus elemen terpilih</button>
+          <div class="ed-grid">
+            <div class="panggung"><canvas id="edKanvas" tabindex="0"></canvas>
+              <p class="muted" style="margin:8px 0 0;font-size:13px">Tips: klik elemen lalu seret. Tombol panah menggeser 0,1% (tahan Shift untuk 1%).</p>
+            </div>
+            <aside class="ed-panel">
+              <div class="ed-judul">Elemen</div>
+              <div id="edDaftar" class="ed-daftar"></div>
+              <div class="ed-tambah">
+                <button class="sekunder btn-kecil" id="edTeks">+ Teks</button>
+                <button class="sekunder btn-kecil" id="edQr">+ QR</button>
+              </div>
+              <div id="edForm" class="ed-form"></div>
+            </aside>
           </div>
-          <div class="tabel-wrap ed" style="margin-top:12px"><table id="edTabel"></table></div>
           <div class="aksi">
             <button id="edSimpan">Simpan desain</button>
           </div>
@@ -516,26 +534,67 @@
         } catch (e) { toast(e.message); }
       });
     }
-    function edTabel() {
-      $('edTabel').innerHTML = '<tr><th>#</th>' + EK.map((k) => `<th>${k}</th>`).join('') + '</tr>' +
-        ed.desain.map((e, i) => `<tr data-i="${i}" class="${i === ed.pilih ? 'pilih' : ''}"><td>${i + 1}</td>` + EK.map((k) => {
-          const v = esc(e[k] ?? '');
-          if (k === 'elemen') return `<td><select data-k="elemen">${['latar', 'teks', 'qr'].map((o) => `<option ${o === e.elemen ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
-          if (k === 'rata') return `<td><select data-k="rata">${['', 'tengah', 'kiri', 'kanan'].map((o) => `<option ${o === (e.rata || '') ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
-          if (k === 'tebal' || k === 'kapital') return `<td><select data-k="${k}">${['', 'ya'].map((o) => `<option ${o === (e[k] || '') ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`;
-          if (k === 'isi' && e.elemen === 'latar') return `<td><input class="isi" data-k="isi" value="${v}" readonly title="Diisi otomatis saat menyimpan gambar baru"></td>`;
-          const cls = k === 'isi' ? 'isi' : k === 'warna' ? 'warna' : k === 'font' ? 'font' : 'angka';
-          return `<td><input class="${cls}" data-k="${k}" value="${v}"></td>`;
-        }).join('') + '</tr>').join('');
+    const FONTS = ['Poppins', 'Lora', 'Open Sans', 'Montserrat', 'Playfair Display', 'Cormorant Garamond', 'Crimson Text', 'PT Serif', 'Outfit', 'Cinzel', 'Great Vibes', 'Roboto'];
+    function labelEl(e) {
+      if (e.elemen === 'latar') return '<small>Latar</small>Gambar desain';
+      if (e.elemen === 'qr') return '<small>QR</small>Kode verifikasi';
+      return '<small>Teks</small>' + esc(e.isi || '(kosong)');
     }
-    $('edTabel').addEventListener('input', (ev) => {
-      const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
-      ed.desain[+tr.dataset.i][ev.target.dataset.k] = ev.target.value; edGambar();
+    function opsi(list, v) { return list.map((o) => `<option value="${esc(o)}" ${o === (v || '') ? 'selected' : ''}>${esc(o || '—')}</option>`).join(''); }
+    function hex(v) { return /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#000000'; }
+    function edTabel() {
+      $('edDaftar').innerHTML = ed.desain.map((e, i) => `<button data-i="${i}" class="${i === ed.pilih ? 'pilih' : ''}">${labelEl(e)}</button>`).join('');
+      const e = ed.desain[ed.pilih];
+      if (!e) { $('edForm').innerHTML = '<p class="muted" style="grid-column:1/-1;margin:0;font-size:13px">Klik elemen di gambar atau di daftar untuk mengaturnya.</p>'; return; }
+      if (e.elemen === 'latar') {
+        $('edForm').innerHTML = `<label class="penuh">Gambar latar<input value="${esc(e.isi || '')}" readonly title="Diisi otomatis saat menyimpan gambar baru"></label>`;
+        return;
+      }
+      const n = (k, label, step) => `<label>${label}<input type="number" step="${step}" data-k="${k}" value="${esc(e[k] ?? '')}"></label>`;
+      if (e.elemen === 'qr') {
+        $('edForm').innerHTML = n('x', 'Posisi X (%)', 0.1) + n('y', 'Posisi Y (%)', 0.1) + n('ukuran', 'Ukuran', 1) +
+          '<button class="hapus-el" data-aksi="hapus">Hapus QR</button>';
+        return;
+      }
+      const fontList = FONTS.includes(e.font) || !e.font ? FONTS : [e.font].concat(FONTS);
+      $('edForm').innerHTML =
+        `<label class="penuh">Isi teks<textarea data-k="isi">${esc(e.isi || '')}</textarea></label>` +
+        n('x', 'Posisi X (%)', 0.1) + n('y', 'Posisi Y (%)', 0.1) +
+        n('ukuran', 'Ukuran font', 1) +
+        `<label>Warna<input type="color" data-k="warna" value="${hex(e.warna)}"></label>` +
+        `<label class="penuh">Font<select data-k="font">${opsi(fontList, e.font || 'Poppins')}</select></label>` +
+        `<label>Rata<select data-k="rata">${opsi(['tengah', 'kiri', 'kanan'], e.rata || 'tengah')}</select></label>` +
+        n('lebar', 'Lebar maks (%)', 1) +
+        `<label>Tebal<select data-k="tebal">${opsi(['', 'ya'], e.tebal)}</select></label>` +
+        `<label>Huruf besar<select data-k="kapital">${opsi(['', 'ya'], e.kapital)}</select></label>` +
+        n('baris', 'Baris maks (0 = bebas)', 1) +
+        '<button class="hapus-el" data-aksi="hapus">Hapus teks ini</button>';
+    }
+    function pilihEl(i) { ed.pilih = i; edTabel(); edGambar(); }
+    $('edDaftar').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-i]'); if (b) pilihEl(+b.dataset.i); });
+    $('edForm').addEventListener('input', (ev) => {
+      const k = ev.target.dataset.k; if (!k || !ed.desain[ed.pilih]) return;
+      ed.desain[ed.pilih][k] = ev.target.value;
+      if (k === 'isi') { const b = $('edDaftar').querySelector(`button[data-i="${ed.pilih}"]`); if (b) b.innerHTML = labelEl(ed.desain[ed.pilih]); }
+      edGambar();
     });
-    $('edTabel').addEventListener('focusin', (ev) => {
-      const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
-      ed.pilih = +tr.dataset.i;
-      $('edTabel').querySelectorAll('tr').forEach((r) => r.classList.toggle('pilih', r === tr)); edGambar();
+    $('edForm').addEventListener('click', (ev) => { if (ev.target.dataset.aksi === 'hapus') hapusEl(); });
+    function setXY() {
+      const e = ed.desain[ed.pilih]; if (!e) return;
+      const fx = $('edForm').querySelector('[data-k="x"]'), fy = $('edForm').querySelector('[data-k="y"]');
+      if (fx) fx.value = e.x; if (fy) fy.value = e.y;
+    }
+    document.addEventListener('keydown', (ev) => {
+      if ($('v-editor').hidden || !/^Arrow/.test(ev.key)) return;
+      if (ev.target.closest && ev.target.closest('input, textarea, select')) return;
+      const e = ed.desain[ed.pilih]; if (!e || e.elemen === 'latar') return;
+      ev.preventDefault();
+      const s = ev.shiftKey ? 1 : 0.1, r = (v) => String(Math.round(v * 10) / 10);
+      if (ev.key === 'ArrowLeft') e.x = r((parseFloat(e.x) || 0) - s);
+      if (ev.key === 'ArrowRight') e.x = r((parseFloat(e.x) || 0) + s);
+      if (ev.key === 'ArrowUp') e.y = r((parseFloat(e.y) || 0) - s);
+      if (ev.key === 'ArrowDown') e.y = r((parseFloat(e.y) || 0) + s);
+      setXY(); edGambar();
     });
     let seret = null;
     const kanvas = $('edKanvas');
@@ -552,15 +611,14 @@
       const p = titik(ev), e = ed.desain[ed.pilih];
       e.x = String(Math.round((seret.x + (p.x - seret.p.x) / ed.info.W * 100) * 10) / 10);
       e.y = String(Math.round((seret.y + (p.y - seret.p.y) / ed.info.H * 100) * 10) / 10);
-      const tr = $('edTabel').querySelector(`tr[data-i="${ed.pilih}"]`);
-      if (tr) { tr.querySelector('[data-k="x"]').value = e.x; tr.querySelector('[data-k="y"]').value = e.y; }
+      setXY();
       edGambar();
     });
     const lepas = () => { seret = null; kanvas.classList.remove('seret'); };
     kanvas.addEventListener('pointerup', lepas); kanvas.addEventListener('pointercancel', lepas);
     $('edTeks').onclick = () => { ed.desain.push({ elemen: 'teks', isi: 'Teks baru', x: '50', y: '50', ukuran: '20', warna: '#000000', font: 'Lora', rata: 'tengah', lebar: '70' }); ed.pilih = ed.desain.length - 1; edTabel(); edGambar(); };
     $('edQr').onclick = () => { ed.desain.push({ elemen: 'qr', x: '50', y: '85', ukuran: '80' }); ed.pilih = ed.desain.length - 1; edTabel(); edGambar(); };
-    $('edHapus').onclick = () => { if (ed.pilih < 0 || ed.desain[ed.pilih].elemen === 'latar') return toast('Pilih elemen teks atau QR dulu.'); ed.desain.splice(ed.pilih, 1); ed.pilih = -1; edTabel(); edGambar(); };
+    function hapusEl() { if (ed.pilih < 0 || ed.desain[ed.pilih].elemen === 'latar') return toast('Pilih elemen teks atau QR dulu.'); ed.desain.splice(ed.pilih, 1); ed.pilih = -1; edTabel(); edGambar(); }
 
     // Kecilkan gambar sebelum diunggah (JPEG, lebar maks 2400 px) agar sertifikat cepat dimuat
     async function kompres(file) {
