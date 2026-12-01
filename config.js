@@ -4,7 +4,7 @@
 window.CONFIG = {
   // URL Web App dari Google Apps Script (berakhiran /exec).
   // Kosongkan ('') untuk mode DEMO yang memakai data-contoh.json.
-  APPS_SCRIPT_URL: '',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbw7Lf3UpAAxozBMtZYYbHWwcVmfRMPzZz-pAd1-SwCqaFIfMR-ujCmr23bDLzlzpx4n/exec',
 
   // Judul yang tampil di halaman verifikasi
   JUDUL: 'Verifikasi Sertifikat',
@@ -31,4 +31,6 @@ window.CONFIG = {
   // Kolom yang dipakai sebagai nomor sertifikat (dicari & dimasukkan ke QR)
   KOLOM_NOMOR: 'Nomor_sertifikat',
   KOLOM_NAMA: 'Nama_peserta',
+  // Kolom yang dimasukkan ke QR (harus unik antar tahun)
+  KOLOM_QR: 'Nomor sertif lengkap',
 };

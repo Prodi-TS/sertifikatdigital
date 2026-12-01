@@ -90,7 +90,7 @@
 
   function linkVerifikasi(data) {
     const base = new URL('./', location.href).href;
-    return base + '?id=' + encodeURIComponent(data[C.KOLOM_NOMOR] || '');
+    return base + '?id=' + encodeURIComponent(data[C.KOLOM_QR || C.KOLOM_NOMOR] || data[C.KOLOM_NOMOR] || '');
   }
 
   function gambarQR(ctx, teks, cx, cy, size) {

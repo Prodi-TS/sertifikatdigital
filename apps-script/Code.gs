@@ -5,7 +5,8 @@
  * Hanya mengembalikan SATU peserta per permintaan (dicari dengan nomor),
  * jadi daftar lengkap peserta tidak bisa diunduh orang lain.
  */
-const SHEET_DATA = 'ALL';       // tab data peserta
+// Tab data peserta: SEMUA tab yang punya kolom Nomor_sertifikat dibaca otomatis
+// (mis. 2026, 2027, ...). Untuk tahun baru cukup duplikat tab dan ganti namanya.
 const SHEET_DESAIN = 'desain';  // tab pengaturan desain
 const KOLOM_NOMOR = 'Nomor_sertifikat';
 const KOLOM_NOMOR_LENGKAP = 'Nomor sertif lengkap';
@@ -35,9 +36,7 @@ function doGet(e) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function bacaTab_(nama) {
-  const sh = SpreadsheetApp.getActive().getSheetByName(nama);
-  if (!sh) throw new Error('Tab "' + nama + '" tidak ditemukan');
+function bacaSheet_(sh) {
   const v = sh.getDataRange().getDisplayValues();   // nilai tampil (hasil rumus ikut)
   const kepala = v[0].map(function (h) { return String(h).trim(); });
   return v.slice(1).map(function (baris) {
@@ -45,6 +44,24 @@ function bacaTab_(nama) {
     kepala.forEach(function (h, i) { if (h) o[h] = String(baris[i]).trim(); });
     return o;
   });
+}
+
+function bacaTab_(nama) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(nama);
+  if (!sh) throw new Error('Tab "' + nama + '" tidak ditemukan');
+  return bacaSheet_(sh);
+}
+
+/** Gabungan data dari semua tab tahun (tab terbaru diperiksa lebih dulu). */
+function semuaData_() {
+  const hasil = [];
+  SpreadsheetApp.getActive().getSheets().slice().reverse().forEach(function (sh) {
+    if (sh.getName() === SHEET_DESAIN || sh.getLastRow() < 2) return;
+    const kepala = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(function (h) { return String(h).trim(); });
+    if (kepala.indexOf(KOLOM_NOMOR) < 0) return;
+    bacaSheet_(sh).forEach(function (r) { hasil.push(r); });
+  });
+  return hasil;
 }
 
 function norm_(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ''); }
@@ -66,7 +83,11 @@ function publik_(r) {
 function kode_(r) { return (r.kode_desain || '').trim() || 'default'; }
 
 function cari_(id) {
-  const r = bacaTab_(SHEET_DATA).filter(function (r) { return cocok_(r, id); })[0];
+  const data = semuaData_();
+  const q = norm_(id);
+  // 1) cocokkan nomor lengkap dulu (unik antar tahun), 2) baru nomor pendek
+  const r = data.filter(function (r) { return q && norm_(r[KOLOM_NOMOR_LENGKAP]) === q && r.Nama_peserta && r.Nama_peserta !== '-'; })[0]
+         || data.filter(function (r) { return cocok_(r, id); })[0];
   if (!r) return { ok: false, pesan: 'Nomor sertifikat tidak ditemukan.' };
   return { ok: true, peserta: publik_(r), desain: ambilDesain_(kode_(r)) };
 }
@@ -84,12 +105,12 @@ function daftarDesain_() {
 }
 
 function contohPeserta_(kode) {
-  const data = bacaTab_(SHEET_DATA).filter(function (r) { return r[KOLOM_NOMOR] && r[KOLOM_NOMOR] !== '-'; });
+  const data = semuaData_().filter(function (r) { return r[KOLOM_NOMOR] && r[KOLOM_NOMOR] !== '-'; });
   const r = data.filter(function (r) { return kode_(r) === kode; })[0] || data[0];
   return r ? publik_(r) : {};
 }
 
 /** Jalankan sekali dari editor untuk menguji (lihat hasil di Execution log). */
 function uji() {
-  Logger.log(JSON.stringify(cari_('101'), null, 2));
+  Logger.log(JSON.stringify(cari_('101/PRODISMKTELJKT/2026'), null, 2));
 }
