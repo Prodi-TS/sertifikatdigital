@@ -84,6 +84,14 @@
     .pesan.err { background: var(--gagal-bg); color: var(--gagal); }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); }
     .muted { color: var(--redup); font-size: 14px; }
+    .email-box { margin-top: 18px; border: 1px solid var(--garis); border-radius: 12px; padding: 16px; background: #faf8f6; }
+    .email-box h3 { margin: 0 0 6px; font-size: 16px; }
+    .uji-box { margin-top: 10px; padding: 8px 12px; background: #f5f1ea; border-radius: 8px; font-size: 14px; display: block; }
+    .uji-box .inp { margin: 4px 0; }
+    .email-pratinjau { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 14px 16px; font-size: 14px; line-height: 1.6; margin: 10px 0; }
+    .email-pratinjau .subj { font-weight: 700; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--garis); }
+    .email-pratinjau .tbl { display: inline-block; background: #7a1520; color: #fff; padding: 6px 14px; border-radius: 7px; font-size: 13px; }
+    .st-ok { color: var(--valid); font-weight: 600; } .st-skip { color: var(--redup); } .st-err { color: var(--gagal); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -131,7 +139,30 @@
             <b>Input baru, desain baru</b><span>Unggah desain Canva, atur posisi, lalu input peserta.</span>
           </button>
         </div>
-        <p class="link-kecil">Atau <a href="#" id="lnkUbahDesain">ubah posisi pada desain yang sudah ada</a>.</p>
+        <p class="link-kecil">Atau <a href="#" id="lnkUbahDesain">ubah posisi pada desain yang sudah ada</a> · <a href="#" id="lnkPengirim">atur akun pengirim email</a>.</p>
+      </section>
+
+      <!-- PENGIRIM EMAIL -->
+      <section id="v-pengirim" hidden>
+        <div class="kartu">
+          <h2>Akun pengirim email</h2>
+          <p class="sub" id="statusPengirim">Memeriksa…</p>
+          <p>Email sertifikat bisa dikirim dari akun Gmail lain (mis. <b>timshowcase.telkom@gmail.com</b>) tanpa memberi akun itu akses ke spreadsheet. Akun itu cukup menjalankan script kecil yang hanya bisa mengirim email.</p>
+          <ol style="line-height:1.8">
+            <li><button class="sekunder btn-kecil" id="btnUnduhPengirim">Unduh Pengirim.gs</button></li>
+            <li>Login ke <b>script.google.com</b> dengan akun pengirim, lalu pilih <b>New project</b>. Hapus isinya, tempel isi <b>Pengirim.gs</b>, lalu simpan.</li>
+            <li>Pilih fungsi <b>izinkan</b>, klik <b>Run</b>, lalu <b>Review permissions</b> → <b>Allow</b>.</li>
+            <li><b>Deploy → New deployment → Web app</b>. Execute as: <b>Me</b>, Who has access: <b>Anyone</b>. Deploy, lalu salin URL yang berakhiran <code>/exec</code>.</li>
+            <li>Tempel URL di bawah, lalu klik <b>Hubungkan</b>.</li>
+          </ol>
+          <div class="baris-aksi">
+            <input class="inp" id="urlPengirim" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:240px">
+            <button id="btnHubungPengirim">Hubungkan</button>
+            <button class="sekunder" id="btnPutusPengirim" hidden>Putuskan</button>
+          </div>
+          <div id="pesanPengirim"></div>
+          <p class="muted" style="font-size:13px;margin-top:14px">Kunci di dalam Pengirim.gs hanya bisa dipakai untuk mengirim email dari akun itu. Kalau kunci bocor, cukup putuskan, unduh ulang, lalu pasang lagi. Data siswa tetap di spreadsheet Prodi.</p>
+        </div>
       </section>
 
       <!-- EDIT -->
@@ -152,8 +183,10 @@
           <div class="aksi">
             <button id="btnSimpanEdit">Simpan perubahan</button>
             <button class="sekunder" id="btnLihatEdit">Lihat sertifikat</button>
+            <button class="sekunder" id="btnEmailEdit">Kirim email</button>
           </div>
           <div id="pesanEdit"></div>
+          <div id="emailEdit"></div>
           <div class="pratinjau" id="pratinjauEdit" style="margin-top:16px" hidden><canvas></canvas></div>
         </div>
       </section>
@@ -231,11 +264,13 @@
         <div class="kartu" data-langkah="4" hidden>
           <h2>Tersimpan</h2>
           <p class="sub" id="subHasil"></p>
-          <div class="tabel-wrap"><table><thead><tr><th>Nomor</th><th>Nama</th><th>Link sertifikat</th></tr></thead><tbody id="tbHasil"></tbody></table></div>
+          <div class="tabel-wrap"><table><thead><tr><th>Nomor</th><th>Nama</th><th>Email</th><th>Link sertifikat</th></tr></thead><tbody id="tbHasil"></tbody></table></div>
           <div class="aksi">
-            <button id="btnSalinHasil">Salin semua (Nama, Nomor, Link)</button>
+            <button id="btnEmailHasil">Kirim email ke peserta</button>
+            <button class="sekunder" id="btnSalinHasil">Salin semua (Nama, Nomor, Link)</button>
             <button class="sekunder" id="btnInputLagi">Input kegiatan lain</button>
           </div>
+          <div id="emailHasil"></div>
         </div>
       </section>
 
@@ -305,8 +340,8 @@
     }
 
     /* ---------------- Navigasi ---------------- */
-    const VIEWS = ['menu', 'edit', 'input', 'editor'];
-    const JUDUL = { menu: 'Admin Sertifikat', edit: 'Edit sertifikat', input: 'Input sertifikat baru', editor: 'Desain sertifikat' };
+    const VIEWS = ['menu', 'edit', 'input', 'editor', 'pengirim'];
+    const JUDUL = { menu: 'Admin Sertifikat', edit: 'Edit sertifikat', input: 'Input sertifikat baru', editor: 'Desain sertifikat', pengirim: 'Pengirim email' };
     function tampil(v) {
       VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
       document.body.classList.toggle('lebar', v === 'editor');
@@ -322,6 +357,44 @@
       if (ke === 'desainbaru') bukaEditor('baru');
     });
     $('lnkUbahDesain').onclick = (e) => { e.preventDefault(); bukaEditor('ubah'); };
+
+    /* ---------------- Pengirim email (akun lain) ---------------- */
+    function tampilPengirim(r) {
+      const st = $('statusPengirim');
+      $('btnPutusPengirim').hidden = !r.aktif;
+      if (!r.aktif) st.innerHTML = 'Saat ini email dikirim dari akun pemilik spreadsheet' + (r.akunIni ? ' (<b>' + esc(r.akunIni) + '</b>)' : '') + '.';
+      else if (r.galat) st.innerHTML = '<span style="color:#a3262a">Terhubung ke script pengirim, tetapi gagal: ' + esc(r.galat) + '</span>';
+      else st.innerHTML = '✓ Email dikirim dari <b>' + esc(r.email) + '</b>. Sisa kuota hari ini: ' + esc(r.sisa) + ' email.';
+      if (r.url) $('urlPengirim').value = r.url;
+    }
+    async function bukaPengirim() {
+      tampil('pengirim'); $('pesanPengirim').innerHTML = ''; $('statusPengirim').textContent = 'Memeriksa…';
+      try { const r = await adm('info_pengirim'); if (r.ok) tampilPengirim(r); else $('statusPengirim').textContent = r.pesan; }
+      catch (e) { $('statusPengirim').textContent = e.message; }
+    }
+    $('lnkPengirim').onclick = (e) => { e.preventDefault(); bukaPengirim(); };
+    $('btnUnduhPengirim').onclick = async (ev) => {
+      ev.target.disabled = true;
+      try {
+        const r = await adm('kode_pengirim');
+        if (!r.ok) throw new Error(r.pesan);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([r.kode], { type: 'text/plain' }));
+        a.download = 'Pengirim.gs'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      } catch (e) { toast(e.message); } finally { ev.target.disabled = false; }
+    };
+    async function aturPengirim(url) {
+      $('pesanPengirim').innerHTML = '<div class="pesan ok">Menguji koneksi…</div>';
+      try {
+        const r = await adm('atur_pengirim', { url });
+        if (!r.ok) throw new Error(r.pesan);
+        tampilPengirim(r);
+        $('pesanPengirim').innerHTML = `<div class="pesan ok">${url ? 'Terhubung. Email berikutnya dikirim dari ' + esc(r.email) + '.' : 'Diputuskan. Email kembali dikirim dari akun pemilik spreadsheet.'}</div>`;
+      } catch (e) { $('pesanPengirim').innerHTML = `<div class="pesan err">${esc(e.message)}</div>`; }
+    }
+    $('btnHubungPengirim').onclick = () => { const u = $('urlPengirim').value.trim(); if (!u) return toast('Tempel URL /exec dulu.'); aturPengirim(u); };
+    $('btnPutusPengirim').onclick = () => { $('urlPengirim').value = ''; aturPengirim(''); };
 
     /* ---------------- Login ---------------- */
     function keluar() { PW = ''; $('v-app').hidden = true; $('v-login').hidden = false; $('pw').value = ''; $('pw').focus(); }
@@ -358,7 +431,7 @@
     });
     function bukaEdit(row) {
       editRow = row;
-      $('kartuFormEdit').hidden = false; $('pratinjauEdit').hidden = true; pesan('pesanEdit', '');
+      $('kartuFormEdit').hidden = false; $('pratinjauEdit').hidden = true; pesan('pesanEdit', ''); $('emailEdit').innerHTML = '';
       $('judulEdit').textContent = row.Nama_peserta;
       $('subEdit').textContent = 'Tab ' + row._tab + ', baris ' + row._baris + ' di spreadsheet';
       const kolom = KOLOM_EDIT.concat(Object.keys(row).filter((k) => !k.startsWith('_') && !KOLOM_EDIT.includes(k)));
@@ -588,10 +661,18 @@
       if (!peserta.length) return pesan('pesanInput', 'Isi minimal satu nama peserta.');
       ev.target.disabled = true; pesan('pesanInput', 'Menyimpan ' + peserta.length + ' sertifikat…', true);
       try {
-        const r = await adm('tambah', { tab: $('inTahun').value, umum: dataUmum(), peserta, format: $('inFormat').value });
+        const umumSimpan = dataUmum();
+        const r = await adm('tambah', { tab: $('inTahun').value, umum: umumSimpan, peserta, format: $('inFormat').value });
         if (!r.ok) throw new Error(r.pesan);
         $('subHasil').textContent = r.hasil.length + ' sertifikat ditambahkan ke tab ' + $('inTahun').value + ' dengan desain ' + inKode + '.';
-        $('tbHasil').innerHTML = r.hasil.map((h) => `<tr><td>${esc(h.lengkap)}</td><td>${esc(h.nama)}</td><td><a href="${esc(linkSertif(h.lengkap))}" target="_blank" rel="noopener">Buka</a></td></tr>`).join('');
+        $('tbHasil').innerHTML = r.hasil.map((h) => `<tr data-lengkap="${esc(h.lengkap)}"><td>${esc(h.lengkap)}</td><td>${esc(h.nama)}</td><td class="st">${h.email ? esc(h.email) : '<span class="st-skip">—</span>'}</td><td><a href="${esc(linkSertif(h.lengkap))}" target="_blank" rel="noopener">Buka</a></td></tr>`).join('');
+        $('emailHasil').innerHTML = '';
+        const adaEmail = r.hasil.filter((h) => h.email);
+        $('btnEmailHasil').hidden = !adaEmail.length;
+        $('btnEmailHasil').textContent = 'Kirim email ke ' + adaEmail.length + ' peserta';
+        $('btnEmailHasil').onclick = () => konfirmasiEmail('emailHasil', adaEmail, umumSimpan, false, (hasil) => {
+          hasil.forEach((h) => { const tr = $('tbHasil').querySelector(`tr[data-lengkap="${CSS.escape(h.lengkap)}"] .st`); if (tr) tr.innerHTML = esc(h.email) + ' · ' + statusHTML(h.status); });
+        });
         $('btnSalinHasil').onclick = () => salin(['Nama\tNomor\tLink'].concat(r.hasil.map((h) => h.nama + '\t' + h.lengkap + '\t' + linkSertif(h.lengkap))).join('\n'));
         $('tbPeserta').innerHTML = ''; pesan('pesanInput', ''); $('pratinjauInput').hidden = true;
         hapusDraft();
@@ -600,6 +681,139 @@
       finally { ev.target.disabled = false; }
     };
     $('btnInputLagi').onclick = () => mulaiInput();
+
+    /* ---------------- EMAIL ---------------- */
+    function statusHTML(st) {
+      const c = st === 'terkirim' ? 'st-ok' : /^gagal/.test(st) ? 'st-err' : 'st-skip';
+      return `<span class="${c}">${esc(st)}</span>`;
+    }
+    // Kotak konfirmasi + pratinjau email, lalu kirim bertahap (25 per panggilan)
+    function keBase64(bytes) {
+      let bin = ''; const n = 0x8000;
+      for (let i = 0; i < bytes.length; i += n) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + n));
+      return btoa(bin);
+    }
+    // Buat PDF sertifikat satu peserta di browser (sama persis dengan yang diunduh peserta)
+    async function pdfPeserta(data) {
+      const d = await desainOf(data.kode_desain || 'default');
+      const c = document.createElement('canvas');
+      await SERT.render(c, d.desain, data);
+      return keBase64(await SERT.pdfBytes(c, data));
+    }
+    // Kotak konfirmasi + pratinjau email, lalu kirim bertahap
+    function konfirmasiEmail(wadah, daftar, umum, ulang, selesai) {
+      const p = daftar[0] || {};
+      const kegiatan = umum.Nama_kegiatan || '';
+      const subj = 'Sertifikat ' + (kegiatan.length > 80 ? kegiatan.slice(0, 77) + '...' : kegiatan) + ' - ' + (p.lengkap || '');
+      const brs = (l, v) => v ? `<tr><td style="padding:3px 12px 3px 0;color:#666">${l}</td><td style="padding:3px 0;font-weight:600">${esc(v)}</td></tr>` : '';
+      $(wadah).innerHTML = `<div class="email-box">
+        <h3>Kirim email ke ${daftar.length} peserta?</h3>
+        <p class="muted pengirim" style="margin:0">Memeriksa alamat pengirim…</p>
+        <p class="muted" style="margin:4px 0 0">Peserta tanpa email dilewati${ulang ? '' : ', dan yang sudah pernah dikirimi tidak dikirim ulang'}.</p>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" class="lampir" checked> Lampirkan PDF sertifikat</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;flex-wrap:wrap">
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pakaiCc"> Tembusan (CC) ke Kaprodi:</label>
+          <input class="inp ccEmail" type="email" placeholder="email kaprodi" style="max-width:280px;padding:6px 10px;font-size:14px">
+        </div>
+        <div class="uji-box">
+          <b>Coba dulu:</b> kirim email peserta pertama ke
+          <input class="inp ujiEmail" type="email" placeholder="email Anda" style="max-width:260px;padding:6px 10px;font-size:14px">
+          <button class="sekunder btn-kecil kirimUji" type="button">Kirim percobaan</button>
+          <div class="hasilUji muted" style="font-size:13px;margin-top:4px">Subjek diberi tanda [PERCOBAAN], tanpa CC, dan tidak dicatat sebagai terkirim.</div>
+        </div>
+        <div class="email-pratinjau">
+          <div class="subj">Subjek: ${esc(subj)}</div>
+          Yth. <b>${esc(p.nama)}</b>,<br>
+          Terima kasih atas partisipasi Anda. Sertifikat Anda telah terbit dengan rincian berikut:
+          <table style="border-collapse:collapse;margin:6px 0 8px">${brs('Nomor sertifikat', p.lengkap)}${brs('Nama', p.nama)}${brs('Kegiatan', kegiatan)}${brs('Tanggal kegiatan', umum.Tanggal_kegiatan)}${brs('Penanda tangan', umum.Pemberi_sertifikat)}</table>
+          <span class="ket-pdf">📎 File sertifikat (PDF) terlampir pada email ini.<br></span>
+          Keaslian sertifikat dapat diperiksa melalui tautan validasi berikut (sama dengan kode QR pada sertifikat):<br>
+          <span class="tbl">Validasi &amp; unduh sertifikat</span><br>
+          <span style="font-size:12px;color:#666">${esc(linkSertif(p.lengkap || ''))}</span><br>
+          Salam,<br>Program Studi SMK Telkom Jakarta
+        </div>
+        <div class="aksi"><button class="kirim">Ya, kirim sekarang</button><button class="sekunder batal">Batal</button></div>
+        <div class="progres"></div></div>`;
+      const box = $(wadah).firstElementChild;
+      box.querySelector('.lampir').onchange = (e) => { box.querySelector('.ket-pdf').hidden = !e.target.checked; };
+      let ccSimpan = ''; try { ccSimpan = localStorage.getItem('sertif_cc_kaprodi') || ''; } catch {}
+      let ccAktif = true; try { ccAktif = localStorage.getItem('sertif_cc_aktif') !== '0'; } catch {}
+      box.querySelector('.ccEmail').value = ccSimpan;
+      box.querySelector('.pakaiCc').checked = !!ccSimpan && ccAktif;
+      adm('kuota_email').then((r) => {
+        if (!r.ok) return;
+        box.querySelector('.pengirim').textContent = 'Dikirim ' + r.pengirim + '. Sisa kuota hari ini: ' + r.sisa + ' email.';
+        if (!box.querySelector('.ccEmail').value && r.ccBawaan) { box.querySelector('.ccEmail').value = r.ccBawaan; box.querySelector('.pakaiCc').checked = ccAktif; }
+      }).catch(() => {});
+      box.querySelector('.batal').onclick = () => { $(wadah).innerHTML = ''; };
+      try { box.querySelector('.ujiEmail').value = localStorage.getItem('sertif_email_uji') || ''; } catch {}
+      box.querySelector('.kirimUji').onclick = async (ev) => {
+        const uji = box.querySelector('.ujiEmail').value.trim(), out = box.querySelector('.hasilUji');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uji)) { out.innerHTML = '<span style="color:#a3262a">Isi alamat email percobaan dengan benar.</span>'; return; }
+        try { localStorage.setItem('sertif_email_uji', uji); } catch {}
+        ev.target.disabled = true;
+        try {
+          const pdf = {};
+          if (box.querySelector('.lampir').checked) {
+            out.textContent = 'Membuat PDF…';
+            pdf[p.lengkap] = await pdfPeserta(Object.assign({}, umum, p.data || {}, { Nama_peserta: p.nama, Nomor_sertifikat: p.nomor || '', 'Nomor sertif lengkap': p.lengkap }));
+          }
+          out.textContent = 'Mengirim percobaan…';
+          const r = await adm('kirim_email', { nomor: [p.lengkap], ulang: true, pdf, uji });
+          if (!r.ok) throw new Error(r.pesan);
+          const h = r.hasil[0];
+          if (!h) throw new Error('Data peserta belum tersimpan di spreadsheet.');
+          out.innerHTML = /^percobaan terkirim/.test(h.status)
+            ? '<span style="color:#1f7a4a">✓ Terkirim ke ' + esc(uji) + '. Periksa kotak masuk (atau Spam), lalu klik <b>Ya, kirim sekarang</b> bila sudah sesuai.</span>'
+            : '<span style="color:#a3262a">Gagal: ' + esc(h.status) + '</span>';
+        } catch (e) { out.innerHTML = '<span style="color:#a3262a">' + esc(e.message) + '</span>'; }
+        finally { ev.target.disabled = false; }
+      };
+      box.querySelector('.kirim').onclick = async (ev) => {
+        ev.target.disabled = true; box.querySelector('.batal').disabled = true;
+        const lampir = box.querySelector('.lampir').checked;
+        const ccOn = box.querySelector('.pakaiCc').checked, ccVal = box.querySelector('.ccEmail').value.trim();
+        if (ccOn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ccVal)) { box.querySelector('.progres').innerHTML = '<div class="pesan err">Alamat CC Kaprodi belum benar.</div>'; ev.target.disabled = false; box.querySelector('.batal').disabled = false; return; }
+        try { localStorage.setItem('sertif_cc_aktif', ccOn ? '1' : '0'); if (ccVal) localStorage.setItem('sertif_cc_kaprodi', ccVal); } catch {}
+        const cc = ccOn ? ccVal : '';
+        const per = lampir ? 5 : 25;
+        const semua = []; let sisa = '-';
+        const prog = (t) => { box.querySelector('.progres').innerHTML = `<div class="pesan ok">${t}</div>`; };
+        try {
+          for (let i = 0; i < daftar.length; i += per) {
+            const kelompok = daftar.slice(i, i + per);
+            const pdf = {};
+            if (lampir) {
+              for (let j = 0; j < kelompok.length; j++) {
+                const d = kelompok[j];
+                prog(`Membuat PDF ${i + j + 1} dari ${daftar.length}…`);
+                pdf[d.lengkap] = await pdfPeserta(Object.assign({}, umum, d.data || {}, { Nama_peserta: d.nama, Nomor_sertifikat: d.nomor || '', 'Nomor sertif lengkap': d.lengkap }));
+              }
+            }
+            prog(`Mengirim email ${Math.min(i + per, daftar.length)} dari ${daftar.length}…`);
+            const r = await adm('kirim_email', { nomor: kelompok.map((d) => d.lengkap), ulang, pdf, cc });
+            if (!r.ok) throw new Error(r.pesan);
+            semua.push(...r.hasil); sisa = r.sisa;
+          }
+          const ok = semua.filter((h) => h.status === 'terkirim').length;
+          prog(`${ok} email terkirim${semua.length - ok ? ', ' + (semua.length - ok) + ' dilewati/gagal (lihat kolom Email)' : ''}. Sisa kuota email hari ini: ${sisa}.`);
+          box.querySelector('.aksi').remove(); box.querySelector('.uji-box').remove(); box.querySelector('.lampir').disabled = true; box.querySelector('.pakaiCc').disabled = true; box.querySelector('.ccEmail').disabled = true;
+          selesai && selesai(semua);
+        } catch (e) {
+          box.querySelector('.progres').innerHTML = `<div class="pesan err">${esc(e.message)}</div>`;
+          ev.target.disabled = false; box.querySelector('.batal').disabled = false;
+        }
+      };
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    $('btnEmailEdit').onclick = () => {
+      const d = dataEdit();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.Email_peserta || '')) return pesan('pesanEdit', 'Isi kolom Email_peserta dengan alamat email yang benar, lalu klik Simpan perubahan dulu.');
+      pesan('pesanEdit', '');
+      konfirmasiEmail('emailEdit', [{ lengkap: d['Nomor sertif lengkap'], nomor: d.Nomor_sertifikat, nama: d.Nama_peserta, email: d.Email_peserta, data: d }], d, true, (h) => {
+        if (h[0] && h[0].status !== 'terkirim') pesan('pesanEdit', 'Email belum terkirim: ' + h[0].status + '. Pastikan perubahan sudah disimpan.');
+      });
+    };
 
     /* ---------------- EDITOR DESAIN ---------------- */
     let ed = { mode: 'baru', desain: [], contoh: {}, lokal: null, file: null, kotak: [], pilih: -1, info: { W: 1, H: 1 } };
