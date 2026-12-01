@@ -166,6 +166,11 @@
 
         <div class="kartu" data-langkah="1">
           <h2>Tahun & desain</h2>
+          <div id="draftBanner" class="pesan ok" style="margin:0 0 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap" hidden>
+            <span id="draftInfo" style="flex:1;min-width:220px"></span>
+            <button class="btn-kecil" id="draftLanjut">Lanjutkan draft</button>
+            <button class="sekunder btn-kecil" id="draftBuang">Buang</button>
+          </div>
           <p class="sub">Pilih tab tahun di spreadsheet dan desain sertifikatnya.</p>
           <label class="f" style="max-width:240px;margin-bottom:16px">Tahun (tab spreadsheet)
             <select id="inTahun"></select>
@@ -402,6 +407,7 @@
         b.disabled = langkahMaks === 4 ? l !== 4 : (l > langkahMaks || l === 4);
       });
       window.scrollTo(0, 0);
+      if (typeof simpanDraft === 'function') simpanDraft();
     }
     document.querySelectorAll('[data-mundur]').forEach((b) => b.onclick = () => langkah(+b.dataset.mundur));
     $('langkahInput').addEventListener('click', async (ev) => {
@@ -413,6 +419,56 @@
       if (n === 3 && langkahNow === 2) keLangkah3();
     });
 
+    /* ---- Draft: isian sementara tersimpan otomatis di browser ini ---- */
+    const KUNCI_DRAFT = 'sertif_draft_input';
+    let pulihkan = false, timerDraft = null;
+    function bacaDraft() { try { return JSON.parse(localStorage.getItem(KUNCI_DRAFT) || 'null'); } catch { return null; } }
+    function hapusDraft() { try { localStorage.removeItem(KUNCI_DRAFT); } catch {} }
+    function simpanDraft() {
+      if (pulihkan || $('v-input').hidden || langkahMaks === 4) return;
+      clearTimeout(timerDraft);
+      timerDraft = setTimeout(() => {
+        const umum = dataUmum(), peserta = [...$('tbPeserta').children].map((tr) => {
+          const o = {}; tr.querySelectorAll('[data-k]').forEach((el) => { o[el.dataset.k] = el.value; }); return o;
+        });
+        const isi = umum.Nama_kegiatan || peserta.some((x) => x.Nama_peserta);
+        if (!isi) return;
+        const d = { waktu: Date.now(), tahun: $('inTahun').value, kode: inKode, umum, format: $('inFormat').value, peserta, langkah: langkahNow };
+        try { localStorage.setItem(KUNCI_DRAFT, JSON.stringify(d)); } catch {}
+      }, 400);
+    }
+    $('v-input').addEventListener('input', simpanDraft);
+    $('v-input').addEventListener('change', simpanDraft);
+    function tampilkanDraft() {
+      const d = bacaDraft();
+      $('draftBanner').hidden = !d;
+      if (!d) return;
+      const n = (d.peserta || []).filter((x) => x.Nama_peserta).length;
+      const t = new Date(d.waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+      $('draftInfo').innerHTML = `<b>Ada draft belum disimpan</b> (${t}): ${esc((d.umum && d.umum.Nama_kegiatan || 'tanpa nama kegiatan').slice(0, 70))} · ${n} peserta · tab ${esc(d.tahun)} · ${esc(d.kode || '-')}`;
+    }
+    $('draftBuang').onclick = () => { hapusDraft(); $('draftBanner').hidden = true; toast('Draft dibuang.'); };
+    $('draftLanjut').onclick = async () => {
+      const d = bacaDraft(); if (!d) return;
+      pulihkan = true;
+      try {
+        if (INFO.tahun.includes(d.tahun)) $('inTahun').value = d.tahun;
+        if (d.kode && INFO.desain.includes(d.kode)) {
+          inKode = d.kode;
+          $('gridDesain').querySelectorAll('.desain-item').forEach((x) => x.classList.toggle('pilih', x.dataset.k === inKode));
+        }
+        Object.entries(d.umum || {}).forEach(([k, v]) => { const el = $('u_' + k); if (el) el.value = v; });
+        $('tbPeserta').innerHTML = (d.peserta || []).map((x) => barisHTML({ nama: x.Nama_peserta, email: x.Email_peserta, nis: x.nis })).join('');
+        $('draftBanner').hidden = true;
+        if (!inKode) { toast('Draft dipulihkan. Pilih desain dulu.'); return; }
+        if (!(await keLangkah2())) return;
+        if (d.format) $('inFormat').value = d.format;
+        nomorPertama();
+        if ((d.langkah || 1) >= 3) keLangkah3(); else nomorTabel();
+        toast('Draft dilanjutkan.');
+      } finally { pulihkan = false; simpanDraft(); }
+    };
+
     async function mulaiInput(kodeTerpilih) {
       tampil('input'); langkahMaks = 1; inPrepTab = null; langkah(1);
       document.querySelectorAll('[id^="u_"]').forEach((el) => { if (!['u_Pemverifikasi', 'u_Pemberi_sertifikat'].includes(el.id)) el.value = ''; });
@@ -423,9 +479,10 @@
       const g = $('gridDesain');
       g.innerHTML = INFO.desain.map((k) => `<button class="desain-item${k === inKode ? ' pilih' : ''}" data-k="${esc(k)}"><canvas width="10" height="7"></canvas><b>${esc(k)}</b></button>`).join('');
       g.querySelectorAll('.desain-item').forEach((b) => {
-        b.onclick = () => { inKode = b.dataset.k; g.querySelectorAll('.desain-item').forEach((x) => x.classList.toggle('pilih', x === b)); };
+        b.onclick = () => { inKode = b.dataset.k; g.querySelectorAll('.desain-item').forEach((x) => x.classList.toggle('pilih', x === b)); simpanDraft(); };
         desainOf(b.dataset.k).then((d) => SERT.render(b.querySelector('canvas'), d.desain, d.contoh || {})).catch(() => {});
       });
+      tampilkanDraft();
     }
     let inPrepTab = null;
     async function keLangkah2() {
@@ -478,7 +535,7 @@
       nomorTabel();
     }
     $('btnBuatBaris').onclick = () => buatBaris(Math.max(1, Math.min(500, +$('inJumlah').value || 1)));
-    $('tbPeserta').addEventListener('click', (e) => { if (e.target.closest('.hapus')) { e.target.closest('tr').remove(); nomorTabel(); } });
+    $('tbPeserta').addEventListener('click', (e) => { if (e.target.closest('.hapus')) { e.target.closest('tr').remove(); nomorTabel(); simpanDraft(); } });
     // Tempel langsung dari Excel/Google Sheets ke tabel (banyak baris & kolom sekaligus)
     const KOLOM_TABEL = ['Nama_peserta', 'Email_peserta', 'nis'];
     $('tbPeserta').addEventListener('paste', (ev) => {
@@ -500,13 +557,13 @@
         c.forEach((v, j) => { const k = KOLOM_TABEL[kol + j]; if (k) tr.querySelector(`[data-k="${k}"]`).value = v; });
       });
       nomorTabel();
-      toast(baris.length + ' peserta ditempel.');
+      toast(baris.length + ' peserta ditempel.'); simpanDraft();
     });
     $('btnTempel').onclick = () => {
       const baris = $('inTempel').value.split(/\r?\n/).map((l) => l.split('\t').map((s) => s.trim())).filter((c) => c[0]);
       if (!baris.length) return toast('Belum ada yang ditempel.');
       $('tbPeserta').innerHTML = baris.map((c) => barisHTML({ nama: c[0], email: c[1], nis: c[2] })).join('');
-      nomorTabel(); $('inTempel').value = '';
+      nomorTabel(); $('inTempel').value = ''; simpanDraft();
       toast(baris.length + ' peserta dimasukkan.');
     };
     function dataUmum() {
@@ -537,6 +594,7 @@
         $('tbHasil').innerHTML = r.hasil.map((h) => `<tr><td>${esc(h.lengkap)}</td><td>${esc(h.nama)}</td><td><a href="${esc(linkSertif(h.lengkap))}" target="_blank" rel="noopener">Buka</a></td></tr>`).join('');
         $('btnSalinHasil').onclick = () => salin(['Nama\tNomor\tLink'].concat(r.hasil.map((h) => h.nama + '\t' + h.lengkap + '\t' + linkSertif(h.lengkap))).join('\n'));
         $('tbPeserta').innerHTML = ''; pesan('pesanInput', ''); $('pratinjauInput').hidden = true;
+        hapusDraft();
         langkah(4);
       } catch (e) { pesan('pesanInput', e.message); }
       finally { ev.target.disabled = false; }
