@@ -59,7 +59,8 @@
         const r = await SERT.ambilSertifikat(id);
         if (!r.ok) {
           hasil.innerHTML = `<div class="kartu"><span class="status gagal">✕ Sertifikat tidak ditemukan</span>
-            <p>Nomor <b>${esc(id)}</b> tidak terdaftar. Periksa kembali nomor sertifikat Anda.</p></div>`;
+            <p>Nomor <b>${esc(id)}</b> tidak terdaftar. Periksa kembali nomor sertifikat Anda.</p>
+            ${r.pesan && !/tidak ditemukan/i.test(r.pesan) ? `<p class="info" style="text-align:left">Detail: ${esc(r.pesan)}</p>` : ''}</div>`;
           return;
         }
         const p = r.peserta;
